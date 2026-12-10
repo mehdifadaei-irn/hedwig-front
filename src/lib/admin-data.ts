@@ -1,0 +1,397 @@
+import type {
+  AdminBrand,
+  AdminCategory,
+  AdminCustomer,
+  AdminOrder,
+  AdminProduct,
+  AdminReview,
+} from "./admin-types";
+import { products } from "./catalog";
+import { discountPercent } from "./pricing";
+
+export const adminProducts: AdminProduct[] = products.map((product, index) => ({
+  id: String(619300 + index),
+  slug: product.slug,
+  title: product.shortTitle,
+  category: product.categoryLabel,
+  image: product.images[0].src,
+  price: product.price,
+  discount: discountPercent(product),
+  stock: product.stock,
+  status: index === 3 ? "draft" : product.stock > 0 ? "active" : "out",
+  sku: `HDW-${1200 + index}`,
+  sales: product.reviewCount * 3,
+  brand: product.brand,
+}));
+
+export function getAdminProduct(id: string) {
+  return adminProducts.find((product) => product.id === id) ?? null;
+}
+
+const dog = products.find((product) => product.category === "dog")?.images[0]
+  .src;
+const royal = products.find((product) => product.slug.includes("royal"))
+  ?.images[0].src;
+const jar = products.find((product) => product.slug.includes("wet-food"))
+  ?.images[0].src;
+const box = products.find((product) => product.slug.includes("chestd"))
+  ?.images[0].src;
+
+const orderItems = [
+  {
+    title: "تشویقی مدادی سگ فرشی دنتال",
+    image: dog ?? "/images/products/dog-food-solace.png",
+    qty: 2,
+    price: 2_480_000,
+  },
+  {
+    title: "غذای خشک گربه رویال کینین ایندور ۷+",
+    image: royal ?? "/images/products/royal-canin-indoor-bag.png",
+    qty: 1,
+    price: 3_250_000,
+  },
+  {
+    title: "کنسرو گربه ویتابیف تن ماهی",
+    image: jar ?? "/images/products/cat-jar-wanpy.png",
+    qty: 3,
+    price: 1_680_000,
+  },
+  {
+    title: "تشویقی و اسباب‌بازی گربه چستد",
+    image: box ?? "/images/products/cat-box-asoopet.png",
+    qty: 1,
+    price: 1_250_000,
+  },
+];
+
+export const adminOrders: AdminOrder[] = [
+  {
+    id: "254884",
+    customer: "رمضان محمدگلی",
+    phone: "09102253422",
+    email: "ramazan@example.com",
+    date: "۱۴۰۵/۱۲/۲۰",
+    time: "۱۴:۳۲",
+    total: 13_230_000,
+    status: "delivered",
+    payment: "زرین‌پال",
+    address: "تهران، خیابان شهید بهرویسی (کلکدشت) پلاک ۵۸۹",
+    postalCode: "1234567890",
+    items: [orderItems[0], orderItems[1], orderItems[2]],
+    note: "لطفاً قبل از ارسال با مشتری هماهنگ شود.",
+  },
+  {
+    id: "14785236",
+    customer: "سارا محمدی",
+    phone: "09121234567",
+    email: "sara@example.com",
+    date: "۱۴۰۵/۱۲/۲۰",
+    time: "۱۱:۰۸",
+    total: 8_450_000,
+    status: "processing",
+    payment: "زرین‌پال",
+    address: "تهران، سعادت‌آباد، خیابان بهار، پلاک ۱۲",
+    postalCode: "1998765432",
+    items: [orderItems[0], orderItems[3]],
+    note: "",
+  },
+  {
+    id: "14785235",
+    customer: "امیر رضایی",
+    phone: "09351112233",
+    email: "amir@example.com",
+    date: "۱۴۰۵/۱۲/۱۹",
+    time: "۱۸:۴۵",
+    total: 4_850_000,
+    status: "pending",
+    payment: "درگاه بانکی",
+    address: "کرج، گوهردشت، بلوار اصلی، پلاک ۴۵",
+    postalCode: "3145678901",
+    items: [orderItems[1]],
+    note: "درخواست ارسال فوری دارد.",
+  },
+  {
+    id: "14785234",
+    customer: "مریم کریمی",
+    phone: "09199887766",
+    email: "maryam@example.com",
+    date: "۱۴۰۵/۱۲/۱۹",
+    time: "۱۰:۲۰",
+    total: 6_720_000,
+    status: "shipped",
+    payment: "زرین‌پال",
+    address: "اصفهان، خیابان چهارباغ بالا، کوچه ۱۴",
+    postalCode: "8145678901",
+    items: [orderItems[2], orderItems[1]],
+    note: "",
+  },
+  {
+    id: "14785233",
+    customer: "علی احمدی",
+    phone: "09023334455",
+    email: "ali@example.com",
+    date: "۱۴۰۵/۱۲/۱۸",
+    time: "۰۹:۱۲",
+    total: 2_480_000,
+    status: "cancelled",
+    payment: "زرین‌پال",
+    address: "شیراز، بلوار زند، پلاک ۹۸",
+    postalCode: "7145678901",
+    items: [orderItems[0]],
+    note: "مشتری انصراف داده است.",
+  },
+  {
+    id: "14785232",
+    customer: "نگار موسوی",
+    phone: "09127778899",
+    email: "negar@example.com",
+    date: "۱۴۰۵/۱۲/۱۸",
+    time: "۱۶:۰۵",
+    total: 10_250_000,
+    status: "delivered",
+    payment: "کارت به کارت",
+    address: "تهران، پونک، خیابان همیلا، پلاک ۲۲",
+    postalCode: "1478963250",
+    items: [orderItems[3], orderItems[2], orderItems[1]],
+    note: "",
+  },
+  {
+    id: "14785231",
+    customer: "حسین نوری",
+    phone: "09364445566",
+    email: "hossein@example.com",
+    date: "۱۴۰۵/۱۲/۱۷",
+    time: "۱۲:۴۰",
+    total: 3_250_000,
+    status: "processing",
+    payment: "زرین‌پال",
+    address: "مشهد، بلوار وکیل‌آباد، پلاک ۳۳",
+    postalCode: "9178965432",
+    items: [orderItems[1]],
+    note: "",
+  },
+  {
+    id: "14785230",
+    customer: "زهرا شریفی",
+    phone: "09195556677",
+    email: "zahra@example.com",
+    date: "۱۴۰۵/۱۲/۱۷",
+    time: "۰۸:۳۰",
+    total: 1_250_000,
+    status: "pending",
+    payment: "درگاه بانکی",
+    address: "تبریز، خیابان امام، پلاک ۵۶",
+    postalCode: "5178965432",
+    items: [orderItems[3]],
+    note: "",
+  },
+];
+
+export function getAdminOrder(id: string) {
+  return adminOrders.find((order) => order.id === id) ?? null;
+}
+
+export const adminCustomers: AdminCustomer[] = [
+  {
+    id: "C-1001",
+    name: "رمضان محمدگلی",
+    phone: "09102253422",
+    email: "ramazan@example.com",
+    orders: 6,
+    spent: 42_850_000,
+    joined: "۱۴۰۴/۰۵/۱۲",
+    status: "active",
+  },
+  {
+    id: "C-1002",
+    name: "سارا محمدی",
+    phone: "09121234567",
+    email: "sara@example.com",
+    orders: 4,
+    spent: 18_450_000,
+    joined: "۱۴۰۴/۰۶/۰۳",
+    status: "active",
+  },
+  {
+    id: "C-1003",
+    name: "امیر رضایی",
+    phone: "09351112233",
+    email: "amir@example.com",
+    orders: 2,
+    spent: 7_330_000,
+    joined: "۱۴۰۴/۰۸/۱۹",
+    status: "active",
+  },
+  {
+    id: "C-1004",
+    name: "مریم کریمی",
+    phone: "09199887766",
+    email: "maryam@example.com",
+    orders: 9,
+    spent: 63_120_000,
+    joined: "۱۴۰۳/۱۱/۰۲",
+    status: "active",
+  },
+  {
+    id: "C-1005",
+    name: "علی احمدی",
+    phone: "09023334455",
+    email: "ali@example.com",
+    orders: 1,
+    spent: 2_480_000,
+    joined: "۱۴۰۵/۰۱/۲۱",
+    status: "blocked",
+  },
+  {
+    id: "C-1006",
+    name: "نگار موسوی",
+    phone: "09127778899",
+    email: "negar@example.com",
+    orders: 5,
+    spent: 31_900_000,
+    joined: "۱۴۰۴/۰۲/۱۴",
+    status: "active",
+  },
+];
+
+export const adminReviews: AdminReview[] = [
+  {
+    id: "R-501",
+    author: "کاربر هدویگ",
+    product: "تشویقی مدادی سگ فرشی دنتال",
+    productImage: dog ?? "/images/products/dog-food-solace.png",
+    date: "۱۶ مرداد ۱۴۰۵",
+    rating: 5,
+    body: "کیفیت محصول عالی بود و دقیقاً مطابق تصاویر سایت به دستم رسید. بسته‌بندی سالم و ارسال سریع بود.",
+    status: "pending",
+  },
+  {
+    id: "R-502",
+    author: "سارا محمدی",
+    product: "غذای خشک گربه رویال کینین ایندور ۷+",
+    productImage: royal ?? "/images/products/royal-canin-indoor-bag.png",
+    date: "۱۲ مرداد ۱۴۰۵",
+    rating: 5,
+    body: "قیمت نسبت به کیفیت بسیار مناسب است. بعد از چند هفته استفاده، تغییر واضحی در وضعیت پوست و موی گربه‌ام دیدم.",
+    status: "approved",
+  },
+  {
+    id: "R-503",
+    author: "امیر رضایی",
+    product: "کنسرو گربه ویتابیف تن ماهی",
+    productImage: jar ?? "/images/products/cat-jar-wanpy.png",
+    date: "۸ مرداد ۱۴۰۵",
+    rating: 4,
+    body: "ارسال در تهران کمتر از ۲۴ ساعت انجام شد. محصول اصل و دارای تاریخ انقضای مناسب بود.",
+    status: "pending",
+  },
+  {
+    id: "R-504",
+    author: "مریم کریمی",
+    product: "تشویقی و اسباب‌بازی گربه چستد",
+    productImage: box ?? "/images/products/cat-box-asoopet.png",
+    date: "۴ مرداد ۱۴۰۵",
+    rating: 3,
+    body: "بسته‌بندی خوب بود اما اندازه محصول کمی کوچک‌تر از تصور من بود.",
+    status: "rejected",
+  },
+];
+
+export const adminCategories: AdminCategory[] = [
+  {
+    id: "CAT-01",
+    title: "غذای سگ",
+    slug: "dog-food",
+    parent: "محصولات سگ",
+    products: 38,
+    status: "active",
+  },
+  {
+    id: "CAT-02",
+    title: "غذای گربه",
+    slug: "cat-food",
+    parent: "محصولات گربه",
+    products: 42,
+    status: "active",
+  },
+  {
+    id: "CAT-03",
+    title: "کنسرو و غذای تر",
+    slug: "wet-food",
+    parent: "محصولات گربه",
+    products: 24,
+    status: "active",
+  },
+  {
+    id: "CAT-04",
+    title: "تشویقی",
+    slug: "treats",
+    parent: "همه محصولات",
+    products: 18,
+    status: "active",
+  },
+  {
+    id: "CAT-05",
+    title: "اسباب‌بازی",
+    slug: "toys",
+    parent: "همه محصولات",
+    products: 12,
+    status: "active",
+  },
+  {
+    id: "CAT-06",
+    title: "بهداشت و مراقبت",
+    slug: "care",
+    parent: "همه محصولات",
+    products: 9,
+    status: "hidden",
+  },
+];
+
+export const adminBrands: AdminBrand[] = [
+  {
+    id: "BR-01",
+    title: "Royal Canin",
+    slug: "royal-canin",
+    products: 32,
+    status: "active",
+  },
+  {
+    id: "BR-02",
+    title: "Soloes",
+    slug: "soloes",
+    products: 21,
+    status: "active",
+  },
+  {
+    id: "BR-03",
+    title: "Vitabif",
+    slug: "vitabif",
+    products: 17,
+    status: "active",
+  },
+  {
+    id: "BR-04",
+    title: "Chested",
+    slug: "chested",
+    products: 14,
+    status: "active",
+  },
+  {
+    id: "BR-05",
+    title: "Josera",
+    slug: "josera",
+    products: 8,
+    status: "active",
+  },
+  { id: "BR-06", title: "Monge", slug: "monge", products: 6, status: "hidden" },
+];
+
+export const adminStats = {
+  products: 128,
+  orders: 12,
+  customers: 114,
+  revenue: 482_650_000,
+  pendingOrders: 3,
+  pendingReviews: 2,
+};

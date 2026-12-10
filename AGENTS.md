@@ -7,3 +7,42 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Hedwig project guide
+
+Read these before writing code:
+
+1. `docs/ai-agent-guide.md` — operating manual, recipes, checklists.
+2. `docs/architecture.md` — feature-based structure and coding style.
+3. `docs/data-model.md` — entities, enums, invariants.
+4. `docs/api-contract.md` — backend endpoints and payloads.
+5. `node_modules/next/dist/docs/` — the installed Next.js 16 docs.
+
+## Hard rules
+
+- Public site: Persian, RTL, Toman integers, server-rendered catalog.
+- New code goes in `src/features/<feature>/` or `src/shared/`; route files stay
+  thin. Do not add new files to `src/lib` or `src/components` unless executing
+  an approved migration step.
+- One feature = one folder. Public surface is `index.ts` (server-safe) and
+  `client.ts` (`"use client"`). Never import a feature's `*.api.ts` from client
+  code.
+- Account/admin are `noindex`, dynamic, and never cached across users. Call
+  `connection()` or read cookies for personalized pages.
+- Server Components by default; `"use client"` only at the smallest boundary.
+  No initial data fetching in `useEffect`.
+- Validate external input and Server Action payloads. Return
+  `{ ok, message }` results; never leak raw backend errors.
+- Money: integer Toman; totals are computed server-side. Dates: ISO from API,
+  Jalali only at render time.
+- Do not add dependencies, generated images, or replace Figma assets.
+- Keep the public site and admin panel working when changing account code.
+- Verify with `pnpm lint`, `pnpm build`, and 390/1440 screenshots.
+- Leave changes uncommitted unless the user asks otherwise.
+
+## Backend
+
+The contract is `docs/api-contract.md`. Use `HEDWIG_API_URL` on the server to
+switch adapters; keep a mock implementation. Auth uses the httpOnly
+`hedwig_access_token` cookie. Implement in order: auth → account → catalog →
+checkout/orders/payments → admin. Update docs when the contract changes.

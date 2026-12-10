@@ -1,36 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { CartProvider } from "@/lib/cart-store";
+import { catalogProducts } from "@/lib/catalog";
+import {
+  jsonLdScript,
+  organizationJsonLd,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  websiteJsonLd,
+} from "@/lib/seo";
 import "./globals.css";
 
 const vazirmatn = localFont({
   src: [
-    { path: "../../public/fonts/Vazirmatn-Thin.ttf", weight: "100" },
-    { path: "../../public/fonts/Vazirmatn-ExtraLight.ttf", weight: "200" },
-    { path: "../../public/fonts/Vazirmatn-Light.ttf", weight: "300" },
-    { path: "../../public/fonts/Vazirmatn-Regular.ttf", weight: "400" },
-    { path: "../../public/fonts/Vazirmatn-Medium.ttf", weight: "500" },
-    { path: "../../public/fonts/Vazirmatn-SemiBold.ttf", weight: "600" },
-    { path: "../../public/fonts/Vazirmatn-Bold.ttf", weight: "700" },
-    { path: "../../public/fonts/Vazirmatn-ExtraBold.ttf", weight: "800" },
-    { path: "../../public/fonts/Vazirmatn-Black.ttf", weight: "900" },
+    { path: "../../public/fonts/Vazirmatn-Light.woff2", weight: "300" },
+    { path: "../../public/fonts/Vazirmatn-Regular.woff2", weight: "400" },
+    { path: "../../public/fonts/Vazirmatn-SemiBold.woff2", weight: "600" },
+    { path: "../../public/fonts/Vazirmatn-Bold.woff2", weight: "700" },
   ],
   variable: "--font-vazirmatn",
   display: "swap",
+  preload: true,
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const SITE_URL = "https://hedwig.com"; // Replace with your domain
-
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "هدویگ | پت شاپ آنلاین و خرید لوازم حیوانات خانگی",
+    default: SITE_TITLE,
     template: "%s | هدویگ",
   },
-
-  description:
-    "در پت شاپ آنلاین هدویگ، انواع غذای سگ و گربه، تشویقی، اسباب بازی، لوازم بهداشتی و اکسسوری حیوانات خانگی را با تنوع بالا مشاهده و خریداری کنید.",
-
-  applicationName: "هدویگ",
-
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  generator: "Next.js",
   keywords: [
     "هدویگ",
     "Hedwig",
@@ -49,16 +55,34 @@ export const metadata: Metadata = {
     "pet shop",
     "pet supplies",
   ],
-
+  authors: [{ name: "هدویگ", url: SITE_URL }],
+  creator: "هدویگ",
+  publisher: "هدویگ",
+  category: "shopping",
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "هدویگ",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     title: "هدویگ | پت شاپ آنلاین",
     description:
       "هر آنچه حیوان خانگی شما نیاز دارد، از غذا و تشویقی تا اسباب بازی و لوازم نگهداری، در فروشگاه آنلاین هدویگ پیدا کنید.",
+    images: [
+      {
+        url: "/images/banners/hero.png",
+        width: 2880,
+        height: 600,
+        alt: "پت شاپ آنلاین هدویگ",
+      },
+    ],
   },
-
+  twitter: {
+    card: "summary_large_image",
+    title: "هدویگ | پت شاپ آنلاین",
+    description: SITE_DESCRIPTION,
+    images: ["/images/banners/hero.png"],
+  },
   robots: {
     index: true,
     follow: true,
@@ -67,10 +91,16 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
+};
 
-  category: "shopping",
+export const viewport: Viewport = {
+  themeColor: "#2f3b62",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -81,7 +111,33 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${vazirmatn.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body id="top" className="flex min-h-full flex-col bg-white text-ink">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-md bg-primary px-4 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-3 focus:start-3"
+        >
+          رفتن به محتوای اصلی
+        </a>
+
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted JSON-LD generated from local data
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted JSON-LD generated from local data
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd) }}
+        />
+
+        <CartProvider products={catalogProducts}>
+          <Header />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </CartProvider>
+      </body>
     </html>
   );
 }

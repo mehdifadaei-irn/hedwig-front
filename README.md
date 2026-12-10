@@ -1,36 +1,201 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# هدویگ — فروشگاه آنلاین پت شاپ
 
-## Getting Started
+پیاده‌سازی صفحات اصلی فروشگاه حیوانات خانگی **هدویگ** با Next.js ۱۶ (App Router)،
+React ۱۹، Tailwind CSS ۴ و داده‌های محلی. طراحی از فایل Figma پروژه الگو گرفته شده
+است و تمام صفحات به‌صورت راست‌به‌چپ (RTL) و با فونت وزیرمتن اجرا شده‌اند.
 
-First, run the development server:
+## اجرا
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build    # ساخت نسخه production
+pnpm start    # اجرای نسخه build شده
+pnpm lint     # بررسی کد با Biome
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## مستندات پروژه
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+مستندات کامل برای توسعه، اتصال بک‌اند و کار با AI در پوشه [`docs/`](./docs) قرار دارد:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| فایل | محتوا |
+| --- | --- |
+| [`docs/architecture.md`](./docs/architecture.md) | ساختار feature-based، سبک کدنویسی، قواعد import و نقشه مهاجرت |
+| [`docs/data-model.md`](./docs/data-model.md) | موجودیت‌ها، فیلدها، enumها، محدودیت‌ها و روابط |
+| [`docs/api-contract.md`](./docs/api-contract.md) | قرارداد API، درخواست/پاسخ، خطاها، احراز هویت و نقشه اتصال فرانت |
+| [`docs/ai-agent-guide.md`](./docs/ai-agent-guide.md) | راهنمای عملیاتی agentهای AI، دستور پخت‌ها و چک‌لیست |
+| [`AGENTS.md`](./AGENTS.md) | قواعد کوتاه و اجباری برای agentها |
 
-## Learn More
+## صفحات
 
-To learn more about Next.js, take a look at the following resources:
+| مسیر | صفحه | روش رندر |
+| --- | --- | --- |
+| `/` | صفحه اصلی | Static + ISR (۱ ساعت) |
+| `/products` | لیست محصولات | Static + ISR (۱ ساعت) |
+| `/product/[slug]` | جزئیات محصول | SSG با `generateStaticParams` + ISR (۱ روز) |
+| `/cart` | سبد خرید | Static shell + Client (localStorage) |
+| `/checkout` | آدرس و ارسال | Static shell + Client form |
+| `/checkout/payment` | پرداخت | Static shell + Client form |
+| `/login` | ورود / ثبت نام | Client + noindex |
+| `/account/addresses` | آدرس‌ها | Static + noindex |
+| `/info/[slug]` | درباره، تماس، سوالات متداول، قوانین، حریم خصوصی، اپلیکیشن | SSG |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## انتخاب روش رندر (SSG / SSR / CSR)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Home / Products:** محتوای فروشگاه با `use cache` و `cacheLife` کش می‌شود و در
+  build به‌صورت HTML استاتیک تولید می‌شود؛ بنابراین LCP و TTFB بسیار پایین است.
+  تغییرات کاتالوگ با `cacheTag("catalog")` و revalidate ساعتی به‌روز می‌شود.
+- **Product detail:** تمام اسلاگ‌ها با `generateStaticParams` از قبل ساخته می‌شوند
+  (SSG) و با `cacheLife("days")` به‌روزرسانی دوره‌ای دارند. داده محصول، Breadcrumb و
+  JSON-LD در همان HTML اولیه قرار می‌گیرد.
+- **Cart / Checkout / Payment:** این بخش‌ها وابسته به وضعیت کاربر هستند؛ پوسته صفحه
+  استاتیک است و تعاملات با Client Components و `localStorage` انجام می‌شود. این
+  صفحات `noindex` هستند و در sitemap قرار نمی‌گیرند.
+- **Products filters:** ابتدا همه محصولات از سرور رندر می‌شوند (برای SEO) و سپس
+  فیلتر/مرتب‌سازی به‌صورت Client-side و بدون درخواست شبکه انجام می‌شود. وضعیت فیلترها
+  با `history.replaceState` در URL نگه داشته می‌شود.
 
-## Deploy on Vercel
+## پنل مدیریت
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+بخش مدیریت در مسیر `/admin` و در پوشه `src/app/admin` قرار دارد و از پوسته
+عمومی سایت جدا است (بدون هدر/فوتر فروشگاه) و با لایه اختصاصی خودش نمایش داده
+می‌شود.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| مسیر | صفحه |
+| --- | --- |
+| `/admin` | داشبورد، آمار، سفارش‌های جدید و نظرات |
+| `/admin/products` | مدیریت محصولات، جستجو و فیلتر |
+| `/admin/products/new` | افزودن محصول با تصاویر، مشخصات و انتشار |
+| `/admin/products/[id]/edit` | ویرایش محصول |
+| `/admin/orders` | مدیریت سفارش‌ها و فیلتر وضعیت |
+| `/admin/orders/[id]` | جزئیات سفارش، تایم‌لاین وضعیت و اقلام |
+| `/admin/categories` | مدیریت دسته‌بندی‌ها |
+| `/admin/brands` | مدیریت برندها |
+| `/admin/customers` | فهرست مشتریان |
+| `/admin/reviews` | تأیید/رد نظرات |
+| `/admin/settings` | تنظیمات فروشگاه |
+
+داده‌های این بخش در `src/lib/admin-data.ts` به‌صورت mock نگهداری می‌شوند و
+فرم‌ها/جدول‌ها در سمت کلاینت تعامل دارند. تمام مسیرهای `/admin` با
+`robots: noindex` و قاعده `robots.ts` از ایندکس خارج شده‌اند. این پنل در نسخه
+فعلی احراز هویت واقعی ندارد و برای اتصال به بک‌اند باید لایه auth و Server
+Actions اضافه شود.
+
+## پروفایل کاربر
+
+بخش پروفایل در مسیر `/account` قرار دارد و از هدر/فوتر عمومی سایت استفاده
+می‌کند (مثل طراحی). صفحه‌ها `noindex` هستند و از سرویس حساب کاربری داده
+می‌گیرند.
+
+| مسیر | صفحه |
+| --- | --- |
+| `/account` | خلاصه پروفایل، آمار، سفارش‌های اخیر و علاقه‌مندی‌ها |
+| `/account/orders` | لیست سفارش‌ها با فیلتر وضعیت |
+| `/account/orders/[id]` | جزئیات سفارش، تایم‌لاین و اقلام |
+| `/account/favorites` | لیست‌های من / علاقه‌مندی‌ها |
+| `/account/addresses` | مدیریت و افزودن آدرس |
+| `/account/profile` | ویرایش اطلاعات حساب |
+
+### آماده برای بک‌اند
+
+- `src/lib/account-types.ts` — قراردادهای تایپ‌شده
+- `src/lib/account-service.ts` — آداپتور `accountService` با دو پیاده‌سازی:
+  - `MockAccountBackend` برای توسعه فعلی
+  - `HttpAccountBackend` برای اتصال به سرویس واقعی
+- با تنظیم `HEDWIG_API_URL` در محیط سرور، همه صفحات و اکشن‌ها به‌صورت خودکار
+  به بک‌اند متصل می‌شوند؛ در غیر این صورت داده‌های mock استفاده می‌شود.
+- احراز هویت با کوکی httpOnly `hedwig_access_token` انجام می‌شود و در هدر
+  `Authorization: Bearer ...` به بک‌اند ارسال می‌شود.
+- `src/app/account/actions.ts` — Server Actions آماده برای:
+  `updateProfile`, `addAddress`, `updateAddress`, `deleteAddress`,
+  `setDefaultAddress`, `removeFavorite`
+
+قرارداد پیشنهادی API:
+
+```text
+GET    /account
+GET    /account/me
+GET    /account/orders
+GET    /account/orders/:id
+GET    /account/addresses
+GET    /account/favorites
+PATCH  /account/profile
+POST   /account/addresses
+PATCH  /account/addresses/:id
+DELETE /account/addresses/:id
+POST   /account/addresses/:id/default
+DELETE /account/favorites/:slug
+```
+
+## عملکرد
+
+- **Cache Components / PPR** فعال است (`next.config.ts` → `cacheComponents: true`).
+- تصاویر با `next/image`، فرمت‌های AVIF/WebP، `sizes` مناسب و lazy loading؛ تصویر
+  Hero با `priority` و preload.
+- فونت وزیرمتن فقط در ۴ وزن لازم و به فرمت **WOFF2** (حدود ۵۰KB هر وزن) با
+  `next/font/local` و `display: swap`.
+- بدون کتابخانه UI سنگین؛ آیکون‌ها SVG سبک و بدون وابستگی اضافه.
+- بارگذاری فقط بخش‌های تعاملی به‌صورت Client Component؛ Header، Footer، گرید
+  محصولات، توضیحات و محتوای SEO داخل RSC/HTML اولیه هستند.
+- تصاویر و آیکون‌های طراحی در `public/` ذخیره شده‌اند تا هیچ درخواستی به Figma در
+  زمان اجرا وجود نداشته باشد.
+
+## سئو
+
+- Metadata کامل (title template، description، canonical، Open Graph، Twitter).
+- `sitemap.ts` برای صفحات استاتیک و همه محصولات.
+- `robots.ts` با مسدودکردن مسیرهای سبد خرید، پرداخت، ورود، حساب کاربری و پنل مدیریت.
+- JSON-LD: `Organization`, `WebSite` + `SearchAction`, `BreadcrumbList`,
+  `ItemList` و `Product` + `Offer` + `AggregateRating`.
+- ساختار معنایی HTML، `lang="fa"`، `dir="rtl"`، Breadcrumb و لینک‌های داخلی.
+- Manifest و آیکون SVG برای نصب روی موبایل.
+
+## ساختار
+
+```
+src/
+  app/                 # مسیرها، metadata، sitemap، robots، manifest
+  components/
+    cart/              # سبد خرید
+    catalog/           # فیلترها و گرید محصولات
+    checkout/          # مراحل خرید و فرم‌ها
+    home/              # Hero، دسته‌بندی‌ها، پیشنهاد ویژه، بنرها
+    layout/            # Header، Footer، Search، Breadcrumb
+    product/           # کارت، گالری، تب‌ها، نظرات، خرید
+    ui/                # دکمه، قیمت، ستاره، آیکون‌ها
+  lib/
+    catalog.ts         # کاتالوگ و انواع محصولات
+    data.ts            # توابع کش‌شده (use cache)
+    cart-store.tsx     # Cart Provider + localStorage
+    checkout.ts        # آدرس و شیوه ارسال
+    pricing.ts         # محاسبه تخفیف
+    seo.ts             # metadata/JSON-LD helpers
+```
+
+## Exact Figma assets (optional)
+
+Most assets are already in `public/` (logo, hero, brand strip, product packshots,
+category illustrations). The three promo banners and the pink delivery banner are
+currently CSS recreations based on the design screenshot, because the Figma MCP
+account used during implementation was limited to the Starter plan.
+
+If you have a Figma personal access token, you can fetch the exact node exports:
+
+```bash
+printf '%s' 'figd_...' > ~/.figma-token
+chmod 600 ~/.figma-token
+node scripts/fetch-figma-assets.mjs
+```
+
+The script downloads into `public/images/banners/` and
+`public/images/products/dental-treat.png`; then the corresponding components can
+use those files directly.
+
+## نکته درباره داده‌ها
+
+این پروژه یک پیاده‌سازی Front-end است و بک‌اند واقعی ندارد. سبد خرید در اولین
+بازدید با چند کالای نمونه پر می‌شود تا صفحات سبد خرید، آدرس و پرداخت قابل بررسی
+باشند. کد تخفیف نمایشی `HEDWIG10` (۱۰٪) و `HEDWIG20` (۲۰٪) است و کد تأیید ورود
+نمایشی `123456` است. برای اتصال به بک‌اند واقعی، توابع `src/lib/data.ts` و
+Server Actions مربوط به سفارش را جایگزین کنید. پیش از انتشار، دامنه production را
+در `src/lib/seo.ts` (`SITE_URL`) تنظیم کنید.
