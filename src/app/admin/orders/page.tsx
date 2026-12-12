@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { OrdersManager } from "@/components/admin/orders-manager";
-import { adminOrders } from "@/lib/admin-data";
+import { adminOrders } from "@/features/admin";
+import { OrdersManager } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "مدیریت سفارش‌ها",

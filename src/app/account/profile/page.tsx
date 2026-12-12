@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ProfileForm } from "@/components/account/profile-form";
-import { accountService } from "@/lib/account-service";
+import { accountService } from "@/features/account";
+import { ProfileForm } from "@/features/account/client";
 
 export const metadata: Metadata = {
   title: "اطلاعات حساب",

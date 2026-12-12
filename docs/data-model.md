@@ -271,7 +271,7 @@ type ShippingMethod = {
 };
 ```
 
-Current fixed data lives in `src/lib/checkout.ts`: Pishtaz `199000`, Tipax
+Current fixed data lives in `src/features/checkout/checkout.constants.ts`: Pishtaz `199000`, Tipax
 `259000`. The backend can own these later; until then the frontend constants
 are the fallback.
 
@@ -458,22 +458,22 @@ Cart 1─* CartLine *─1 Product
 
 | Current file/type | Canonical target |
 | --- | --- |
-| `src/lib/catalog.ts` `Product` | `Product` (add `id`, `sku`, brand/category objects, image objects) |
-| `src/lib/catalog.ts` `CatalogProduct` | `ProductCard` |
-| `src/lib/catalog.ts` `Category` | `Category` |
-| `src/lib/account-types.ts` `AccountUser` | `User` (+ UI aliases) |
-| `src/lib/account-types.ts` `AccountAddress` | `Address` (`address` → `addressLine`) |
-| `src/lib/account-types.ts` `AccountOrder` | `Order` (derive UI date/time/payment labels) |
-| `src/lib/account-types.ts` `AccountFavorite` | `Favorite.product` + `id` |
-| `src/lib/admin-types.ts` `AdminProduct` | `Product` projection for admin |
-| `src/lib/admin-types.ts` `AdminOrder` | `Order` projection for admin |
-| `src/lib/admin-types.ts` `AdminCustomer` | `User` + aggregate stats |
-| `src/lib/admin-types.ts` `AdminReview` | `Review` + product summary |
-| `src/lib/admin-types.ts` `AdminCategory` | `Category` |
-| `src/lib/admin-types.ts` `AdminBrand` | `Brand` |
-| `src/lib/checkout.ts` `Address` | `Address` input / `addressSnapshot` |
-| `src/lib/checkout.ts` `ShippingMethod` | `ShippingMethod` |
-| `src/lib/cart-store.tsx` `CartLine` | `CartLine` |
+| `src/features/catalog/catalog.types.ts` `Product` | `Product` (add `id`, `sku`, brand/category objects, image objects) |
+| `src/features/catalog/catalog.types.ts` `CatalogProduct` | `ProductCard` |
+| `src/features/catalog/catalog.types.ts` `Category` | `Category` |
+| `src/features/account/account.types.ts` `AccountUser` | `User` (+ UI aliases) |
+| `src/features/account/account.types.ts` `AccountAddress` | `Address` (`address` → `addressLine`) |
+| `src/features/account/account.types.ts` `AccountOrder` | `Order` (derive UI date/time/payment labels) |
+| `src/features/account/account.types.ts` `AccountFavorite` | `Favorite.product` + `id` |
+| `src/features/admin/admin.types.ts` `AdminProduct` | `Product` projection for admin |
+| `src/features/admin/admin.types.ts` `AdminOrder` | `Order` projection for admin |
+| `src/features/admin/admin.types.ts` `AdminCustomer` | `User` + aggregate stats |
+| `src/features/admin/admin.types.ts` `AdminReview` | `Review` + product summary |
+| `src/features/admin/admin.types.ts` `AdminCategory` | `Category` |
+| `src/features/admin/admin.types.ts` `AdminBrand` | `Brand` |
+| `src/features/checkout/checkout.types.ts` `Address` | `Address` input / `addressSnapshot` |
+| `src/features/checkout/checkout.types.ts` `ShippingMethod` | `ShippingMethod` |
+| `src/features/cart/cart.types.ts` `CartLine` | `CartLine` |
 
 ## Money and rounding
 
@@ -482,7 +482,7 @@ Cart 1─* CartLine *─1 Product
   `maxDiscount`.
 - Never compute the final total on the client for a real order; always use the
   server quote.
-- Display formatting stays in `src/lib/format.ts` (`formatPrice`, `formatToman`).
+- Display formatting stays in `src/shared/lib/format.ts` (`formatPrice`, `formatToman`).
 
 ## Dates and localization
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckoutAddressView } from "@/components/checkout/checkout-address-view";
+import { CheckoutAddressView } from "@/features/checkout/client";
 
 export const metadata: Metadata = {
   title: "آدرس و ارسال",

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { BestSellerBox } from "@/components/home/best-seller-box";
-import { BrandStrip } from "@/components/home/brand-strip";
-import { CategoryStrip } from "@/components/home/category-strip";
-import { DeliveryBanner } from "@/components/home/delivery-banner";
-import { Hero } from "@/components/home/hero";
-import { PromoBanners } from "@/components/home/promo-banners";
-import { SpecialOfferBox } from "@/components/home/special-offer";
-import { ProductRail } from "@/components/product/product-rail";
-import { toCatalogProducts } from "@/lib/catalog";
-import { getCatalog } from "@/lib/data";
-import { itemListJsonLd, jsonLdScript } from "@/lib/seo";
+import {
+  getCatalog,
+  itemListJsonLd,
+  toCatalogProducts,
+} from "@/features/catalog";
+import {
+  BestSellerBox,
+  BrandStrip,
+  CategoryStrip,
+  DeliveryBanner,
+  Hero,
+  PromoBanners,
+  SpecialOfferBox,
+} from "@/features/home";
+import { ProductRail } from "@/features/product/client";
+import { jsonLdScript } from "@/shared/lib/seo";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

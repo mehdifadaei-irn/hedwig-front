@@ -5,13 +5,19 @@ export const instant = false;
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { OrderStatusControl } from "@/components/admin/order-status-control";
+import {
+  adminOrders,
+  getAdminOrder,
+  orderStatusFlow,
+  orderStatusMeta,
+} from "@/features/admin";
 import {
   AdminCard,
   AdminPageHeader,
+  OrderStatusControl,
   PriceInline,
   StatusBadge,
-} from "@/components/admin/ui";
+} from "@/features/admin/client";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -22,10 +28,8 @@ import {
   PackageIcon,
   PhoneIcon,
   TruckIcon,
-} from "@/components/ui/icons";
-import { adminOrders, getAdminOrder } from "@/lib/admin-data";
-import { orderStatusFlow, orderStatusMeta } from "@/lib/admin-types";
-import { formatNumber, formatPrice } from "@/lib/format";
+} from "@/shared/components/ui/icons";
+import { formatNumber, formatPrice } from "@/shared/lib/format";
 
 export async function generateMetadata({
   params,

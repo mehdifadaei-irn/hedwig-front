@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { AccountSidebar } from "@/components/account/account-sidebar";
-import { accountService } from "@/lib/account-service";
+import { accountService } from "@/features/account";
+import { AccountSidebar } from "@/features/account/client";
 
 export const instant = false;
 

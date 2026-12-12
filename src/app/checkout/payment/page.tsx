@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PaymentView } from "@/components/checkout/payment-view";
+import { PaymentView } from "@/features/checkout/client";
 
 export const metadata: Metadata = {
   title: "پرداخت سفارش",

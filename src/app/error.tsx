@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { SearchIcon } from "@/components/ui/icons";
+import { Button } from "@/shared/components/ui/button";
+import { SearchIcon } from "@/shared/components/ui/icons";
 
 export default function ErrorPage({
   error,

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminShell } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: {

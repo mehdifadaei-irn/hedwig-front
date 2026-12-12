@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { AccountOrdersList } from "@/components/account/orders-list";
-import { AccountPageHeader } from "@/components/account/page-header";
-import { accountService } from "@/lib/account-service";
+import { AccountPageHeader, accountService } from "@/features/account";
+import { AccountOrdersList } from "@/features/account/client";
 
 export const metadata: Metadata = {
   title: "سفارش‌های من",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { adminCustomers } from "@/features/admin";
 import {
   AdminCard,
   AdminPageHeader,
@@ -7,10 +8,9 @@ import {
   StatCard,
   StatusBadge,
   TableScroll,
-} from "@/components/admin/ui";
-import { EyeIcon, UsersIcon } from "@/components/ui/icons";
-import { adminCustomers } from "@/lib/admin-data";
-import { formatNumber, formatPrice } from "@/lib/format";
+} from "@/features/admin/client";
+import { EyeIcon, UsersIcon } from "@/shared/components/ui/icons";
+import { formatNumber, formatPrice } from "@/shared/lib/format";
 
 export const metadata: Metadata = {
   title: "مشتریان",

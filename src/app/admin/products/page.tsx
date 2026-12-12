@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ProductsManager } from "@/components/admin/products-manager";
-import { adminProducts } from "@/lib/admin-data";
+import { adminProducts } from "@/features/admin";
+import { ProductsManager } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "مدیریت محصولات",

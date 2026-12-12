@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 export const instant = false;
 
 import { redirect } from "next/navigation";
-import { ProductForm } from "@/components/admin/product-form";
-import { getAdminProduct } from "@/lib/admin-data";
+import { getAdminProduct } from "@/features/admin";
+import { ProductForm } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "ویرایش محصول",

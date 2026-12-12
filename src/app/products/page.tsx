@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { CatalogBrowser } from "@/components/catalog/catalog-browser";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { toCatalogProducts } from "@/lib/catalog";
-import { getCatalog } from "@/lib/data";
-import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/seo";
+import {
+  getCatalog,
+  itemListJsonLd,
+  toCatalogProducts,
+} from "@/features/catalog";
+import { CatalogBrowser } from "@/features/catalog/client";
+import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
+import { breadcrumbJsonLd, jsonLdScript } from "@/shared/lib/seo";
 
 export const metadata: Metadata = {
   title: "خرید محصولات پت شاپ | غذای سگ، گربه و لوازم",

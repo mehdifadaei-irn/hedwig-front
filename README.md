@@ -23,6 +23,7 @@ pnpm lint     # بررسی کد با Biome
 | [`docs/architecture.md`](./docs/architecture.md) | ساختار feature-based، سبک کدنویسی، قواعد import و نقشه مهاجرت |
 | [`docs/data-model.md`](./docs/data-model.md) | موجودیت‌ها، فیلدها، enumها، محدودیت‌ها و روابط |
 | [`docs/api-contract.md`](./docs/api-contract.md) | قرارداد API، درخواست/پاسخ، خطاها، احراز هویت و نقشه اتصال فرانت |
+| [`docs/auth-flow.md`](./docs/auth-flow.md) | جریان ورود/ثبت‌نام، NextAuth، OTP نمایشی و راهنمای اتصال به بک‌اند |
 | [`docs/ai-agent-guide.md`](./docs/ai-agent-guide.md) | راهنمای عملیاتی agentهای AI، دستور پخت‌ها و چک‌لیست |
 | [`AGENTS.md`](./AGENTS.md) | قواعد کوتاه و اجباری برای agentها |
 
@@ -75,7 +76,7 @@ pnpm lint     # بررسی کد با Biome
 | `/admin/reviews` | تأیید/رد نظرات |
 | `/admin/settings` | تنظیمات فروشگاه |
 
-داده‌های این بخش در `src/lib/admin-data.ts` به‌صورت mock نگهداری می‌شوند و
+داده‌های این بخش در `src/features/admin/admin.mock.ts` به‌صورت mock نگهداری می‌شوند و
 فرم‌ها/جدول‌ها در سمت کلاینت تعامل دارند. تمام مسیرهای `/admin` با
 `robots: noindex` و قاعده `robots.ts` از ایندکس خارج شده‌اند. این پنل در نسخه
 فعلی احراز هویت واقعی ندارد و برای اتصال به بک‌اند باید لایه auth و Server
@@ -98,8 +99,8 @@ Actions اضافه شود.
 
 ### آماده برای بک‌اند
 
-- `src/lib/account-types.ts` — قراردادهای تایپ‌شده
-- `src/lib/account-service.ts` — آداپتور `accountService` با دو پیاده‌سازی:
+- `src/features/account/account.types.ts` — قراردادهای تایپ‌شده
+- `src/features/account/account.api.ts` — آداپتور `accountService` با دو پیاده‌سازی:
   - `MockAccountBackend` برای توسعه فعلی
   - `HttpAccountBackend` برای اتصال به سرویس واقعی
 - با تنظیم `HEDWIG_API_URL` در محیط سرور، همه صفحات و اکشن‌ها به‌صورت خودکار
@@ -127,6 +128,20 @@ POST   /account/addresses/:id/default
 DELETE /account/favorites/:slug
 ```
 
+## ورود و ثبت نام
+
+احراز هویت با **NextAuth (Auth.js v5)** و یک فراهم‌کننده Credentials نمایشی
+پیاده‌سازی شده است:
+
+- ورود و ثبت‌نام با شماره موبایل و کد تأیید ۶ رقمی
+- ثبت‌نام شامل مرحله نام، نام خانوادگی، ایمیل اختیاری و پذیرش قوانین
+- محافظت از مسیرهای `/account/*` با `src/proxy.ts` و حفظ مسیر بازگشت (`?next=`)
+- خروج از حساب از طریق منوی پروفایل
+- کد نمایشی: `123456` — شماره نمایشی: `09367404731`
+
+جزئیات کامل، محدودیت‌های نسخه mock و نقشه اتصال به بک‌اند در
+[`docs/auth-flow.md`](./docs/auth-flow.md) آمده است.
+
 ## عملکرد
 
 - **Cache Components / PPR** فعال است (`next.config.ts` → `cacheComponents: true`).
@@ -152,25 +167,35 @@ DELETE /account/favorites/:slug
 
 ## ساختار
 
+معماری پروژه **feature-based** است. مسیرهای `src/app` فقط route/metadata هستند و
+منطق دامنه در `src/features` و کدهای مشترک در `src/shared` قرار دارد.
+
 ```
 src/
-  app/                 # مسیرها، metadata، sitemap، robots، manifest
-  components/
-    cart/              # سبد خرید
-    catalog/           # فیلترها و گرید محصولات
-    checkout/          # مراحل خرید و فرم‌ها
-    home/              # Hero، دسته‌بندی‌ها، پیشنهاد ویژه، بنرها
-    layout/            # Header، Footer، Search، Breadcrumb
-    product/           # کارت، گالری، تب‌ها، نظرات، خرید
-    ui/                # دکمه، قیمت، ستاره، آیکون‌ها
-  lib/
-    catalog.ts         # کاتالوگ و انواع محصولات
-    data.ts            # توابع کش‌شده (use cache)
-    cart-store.tsx     # Cart Provider + localStorage
-    checkout.ts        # آدرس و شیوه ارسال
-    pricing.ts         # محاسبه تخفیف
-    seo.ts             # metadata/JSON-LD helpers
+  app/                    # مسیرها، metadata، sitemap، robots، manifest
+  features/
+    account/              # پروفایل، سفارش‌ها، علاقه‌مندی‌ها، آدرس‌ها
+    admin/                # داشبورد و مدیریت فروشگاه
+    auth/                 # ورود/ثبت‌نام + NextAuth
+    cart/                 # Cart Provider/Hook/Components
+    catalog/              # محصولات، دسته‌بندی، فیلتر، SEO
+    checkout/             # آدرس/ارسال و پرداخت
+    home/                 # Hero، دسته‌بندی‌ها، پیشنهاد ویژه، بنرها
+    product/              # کارت، گالری، تب‌ها، نظرات، خرید
+  shared/
+    api/                  # ApiError + HTTP client
+    components/ui/        # دکمه، قیمت، ستاره، آیکون‌ها
+    components/layout/    # Header، Footer، Search، Breadcrumb
+    hooks/                # هوک‌های عمومی
+    lib/                  # format، pricing، seo
+    types/                # type augmentation (NextAuth)
+  auth.ts                 # تنظیمات NextAuth
+  proxy.ts                # محافظت از /account/*
 ```
+
+هر feature یک `index.ts` (سطح عمومی server-safe) و در صورت نیاز `client.ts`
+(`"use client"`) دارد. نقشه کامل featureها و قواعد import در
+[`docs/features.md`](./docs/features.md) آمده است.
 
 ## Exact Figma assets (optional)
 
@@ -196,6 +221,6 @@ use those files directly.
 این پروژه یک پیاده‌سازی Front-end است و بک‌اند واقعی ندارد. سبد خرید در اولین
 بازدید با چند کالای نمونه پر می‌شود تا صفحات سبد خرید، آدرس و پرداخت قابل بررسی
 باشند. کد تخفیف نمایشی `HEDWIG10` (۱۰٪) و `HEDWIG20` (۲۰٪) است و کد تأیید ورود
-نمایشی `123456` است. برای اتصال به بک‌اند واقعی، توابع `src/lib/data.ts` و
+نمایشی `123456` است. برای اتصال به بک‌اند واقعی، `src/features/catalog/catalog.api.ts` و
 Server Actions مربوط به سفارش را جایگزین کنید. پیش از انتشار، دامنه production را
-در `src/lib/seo.ts` (`SITE_URL`) تنظیم کنید.
+در `src/shared/lib/seo.ts` (`SITE_URL`) تنظیم کنید.

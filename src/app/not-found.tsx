@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonClass } from "@/components/ui/button";
-import { SearchIcon } from "@/components/ui/icons";
+import { buttonClass } from "@/shared/components/ui/button";
+import { SearchIcon } from "@/shared/components/ui/icons";
 
 export const metadata: Metadata = {
   title: "صفحه پیدا نشد",

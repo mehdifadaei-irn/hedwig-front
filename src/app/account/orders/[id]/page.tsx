@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountStatusBadge } from "@/components/account/account-status-badge";
-import { AccountPageHeader } from "@/components/account/page-header";
+import {
+  AccountPageHeader,
+  AccountStatusBadge,
+  accountOrderFlow,
+  accountOrderStatusMeta,
+  accountService,
+} from "@/features/account";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -12,10 +17,8 @@ import {
   MapPinIcon,
   PackageIcon,
   TruckIcon,
-} from "@/components/ui/icons";
-import { accountService } from "@/lib/account-service";
-import { accountOrderFlow, accountOrderStatusMeta } from "@/lib/account-types";
-import { formatNumber, formatPrice } from "@/lib/format";
+} from "@/shared/components/ui/icons";
+import { formatNumber, formatPrice } from "@/shared/lib/format";
 
 export async function generateMetadata({
   params,

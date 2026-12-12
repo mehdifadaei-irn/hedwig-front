@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import { CartProvider } from "@/lib/cart-store";
-import { catalogProducts } from "@/lib/catalog";
+import { CartButton, CartProvider } from "@/features/cart/client";
+import { catalogProducts } from "@/features/catalog";
+import { Footer } from "@/shared/components/layout/footer";
+import { Header } from "@/shared/components/layout/header";
 import {
   jsonLdScript,
   organizationJsonLd,
@@ -12,7 +12,7 @@ import {
   SITE_TITLE,
   SITE_URL,
   websiteJsonLd,
-} from "@/lib/seo";
+} from "@/shared/lib/seo";
 import "./globals.css";
 
 const vazirmatn = localFont({
@@ -131,7 +131,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
 
         <CartProvider products={catalogProducts}>
-          <Header />
+          <Header cartButton={<CartButton />} />
           <main id="main" className="flex-1">
             {children}
           </main>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SettingsForm } from "@/components/admin/settings-form";
+import { SettingsForm } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "تنظیمات",

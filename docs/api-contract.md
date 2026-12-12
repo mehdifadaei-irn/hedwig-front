@@ -5,7 +5,7 @@
 **Companion:** [`data-model.md`](./data-model.md) for entities and invariants.
 
 This document is the wire contract. The frontend already contains a typed
-adapter for the **account** domain (`src/lib/account-service.ts`) with a mock and
+adapter for the **account** domain (`src/features/account/account.api.ts`) with a mock and
 an HTTP implementation. The same pattern is used for the remaining domains when
 they are connected.
 
@@ -200,6 +200,12 @@ GET /health
 
 ## 2. Authentication
 
+> **Frontend implementation:** Auth.js (NextAuth v5) is wired with a mock
+> Credentials provider. The login/sign-up UX, session shape, proxy protection,
+> and the step-by-step backend integration are documented in
+> [`auth-flow.md`](./auth-flow.md). Keep the request/response shapes below as the
+> backend contract.
+
 ### 2.1 Request OTP
 
 ```http
@@ -347,7 +353,7 @@ GET /categories
 }
 ```
 
-The shape matches `Category` in `src/lib/catalog.ts`.
+The shape matches `Category` in `src/features/catalog/catalog.types.ts`.
 
 ### 3.2 Brands
 
@@ -596,7 +602,7 @@ GET /reference/provinces
 { "data": ["تهران", "البرز", "اصفهان", "خراسان رضوی", "فارس"] }
 ```
 
-The frontend currently uses `src/lib/checkout.ts` constants; the adapter can
+The frontend currently uses `src/features/checkout/checkout.constants.ts` constants; the adapter can
 prefer the API when available.
 
 ---
@@ -736,7 +742,7 @@ POST /coupons/validate
 Errors: `422 COUPON_INVALID`, `422 COUPON_EXPIRED`.
 
 The current UI has hardcoded demo codes `HEDWIG10` (10%) and `HEDWIG20`
-(20%) in `src/components/checkout/payment-view.tsx`; remove them when the API is
+(20%) in `src/features/checkout/components/payment-view.tsx`; remove them when the API is
 connected.
 
 ---
@@ -950,7 +956,7 @@ the payment/order, and returns `200`. Not called by the frontend.
 
 ## 7. Account (frontend-wired)
 
-These endpoints match `src/lib/account-types.ts` **exactly**, so the existing
+These endpoints match `src/features/account/account.types.ts` **exactly**, so the existing
 `HttpAccountBackend` works after adding the envelope unwrap. They are the
 priority for the first backend release.
 
@@ -1446,25 +1452,27 @@ If a presigned-upload flow is preferred, document it here before implementation.
 
 | UI / module | Current file | Endpoint(s) |
 | --- | --- | --- |
-| Account service | `src/lib/account-service.ts` | §7 all account endpoints |
-| Account actions | `src/app/account/actions.ts` | profile/address/favorite mutations |
-| Catalog reads | `src/lib/data.ts` | `GET /products`, `GET /products/{slug}`, related |
+| Account service | `src/features/account/account.api.ts` | §7 all account endpoints |
+| Account actions | `src/features/account/account.actions.ts` | profile/address/favorite mutations |
+| Catalog reads | `src/features/catalog/catalog.api.ts` | `GET /products`, `GET /products/{slug}`, related |
 | Product page | `src/app/product/[slug]/page.tsx` | `GET /products/{slug}` |
-| Product reviews | `src/components/product/reviews-section.tsx` | `GET/POST /products/{slug}/reviews` |
+| Product reviews | `src/features/product/components/reviews-section.tsx` | `GET/POST /products/{slug}/reviews` |
 | Home | `src/app/page.tsx` | `GET /home` (optional) or catalog endpoints |
-| Header search | `src/components/layout/search-form.tsx` | `GET /search/suggestions` (optional) |
-| Newsletter | `src/components/layout/newsletter-form.tsx` | `POST /newsletter` |
-| Login | `src/components/auth/login-form.tsx` | `POST /auth/otp/request`, `/auth/otp/verify` |
-| Cart | `src/lib/cart-store.tsx` | local only; optional §4 |
-| Checkout | `src/components/checkout/*` | `POST /checkout/quote`, `POST /coupons/validate` |
-| Payment | `src/components/checkout/payment-view.tsx` | `POST /orders`, `/payments/*` |
-| Admin data | `src/lib/admin-data.ts` | §8 admin endpoints |
-| Admin managers | `src/components/admin/*` | §8 mutations |
-| Uploads | `src/components/admin/product-form.tsx` | `POST /uploads` |
+| Header search | `src/shared/components/layout/search-form.tsx` | `GET /search/suggestions` (optional) |
+| Newsletter | `src/shared/components/layout/newsletter-form.tsx` | `POST /newsletter` |
+| Login UI | `src/features/auth/components/login-form.tsx` | `POST /auth/otp/request`, `/auth/otp/verify` (via NextAuth) |
+| Auth session | `src/auth.ts`, `src/proxy.ts` | Auth.js JWT; backend verify/refresh/logout |
+| Cart | `src/features/cart/cart.store.tsx` | local only; optional §4 |
+| Checkout | `src/features/checkout/components/*` | `POST /checkout/quote`, `POST /coupons/validate` |
+| Payment | `src/features/checkout/components/payment-view.tsx` | `POST /orders`, `/payments/*` |
+| Admin data | `src/features/admin/admin.mock.ts` | §8 admin endpoints |
+| Admin managers | `src/features/admin/components/*` | §8 mutations |
+| Uploads | `src/features/admin/components/product-form.tsx` | `POST /uploads` |
 
 ### Adapter changes required when the backend lands
 
-1. **Envelope unwrap** in `HttpAccountBackend.request`:
+1. **Envelope unwrap** is implemented in `src/shared/api/http.ts`
+   (`apiRequest`) and used by `HttpAccountBackend`:
 
 ```ts
 const body = await response.json();
@@ -1473,8 +1481,10 @@ return (body?.data ?? body) as T;
 
 2. **Error mapping**: parse `{ error: { code, message, fields } }` into a typed
    `ApiError`; Server Actions convert it to Persian user messages.
-3. **Auth cookie**: backend sets `hedwig_access_token`; the adapter already
-   forwards it as `Authorization: Bearer`.
+3. **Auth cookie**: the current adapter forwards `hedwig_access_token` as
+   `Authorization: Bearer`. With NextAuth, prefer storing the backend access
+   token in the encrypted Auth.js JWT and reading it server-side (see
+   `auth-flow.md` §7.5); do not expose tokens in the session.
 4. **401 handling**: account layout should redirect to `/login?next=/account`
    instead of rendering mock data.
 5. **Date/money**: keep UI formatting at the edge; never format inside the

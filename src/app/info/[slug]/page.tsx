@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { buttonClass } from "@/components/ui/button";
-import { ClockIcon, MailIcon, PhoneIcon } from "@/components/ui/icons";
+import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
+import { buttonClass } from "@/shared/components/ui/button";
+import { ClockIcon, MailIcon, PhoneIcon } from "@/shared/components/ui/icons";
 
 type InfoSection = {
   id?: string;

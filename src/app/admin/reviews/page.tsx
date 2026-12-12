@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ReviewsManager } from "@/components/admin/reviews-manager";
-import { adminReviews } from "@/lib/admin-data";
+import { adminReviews } from "@/features/admin";
+import { ReviewsManager } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "مدیریت نظرات",

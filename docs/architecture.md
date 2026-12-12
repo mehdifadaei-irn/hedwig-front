@@ -1,7 +1,8 @@
 # Architecture & Coding Standards
 
-**Status:** target conventions for all new work. The current tree is partially
-migrated; use the mapping at the end to move code incrementally.
+**Status:** implemented. `src/app` contains routes only; every domain lives in
+`src/features`; cross-feature code lives in `src/shared`. The legacy
+`src/components` and `src/lib` folders no longer exist.
 
 ## 1. Principles
 
@@ -22,74 +23,33 @@ migrated; use the mapping at the end to move code incrementally.
 7. **No new dependencies without a measured reason.** The project intentionally
    avoids UI/state/data libraries.
 
-## 2. Target directory structure
+## 2. Directory structure
 
 ```text
 src/
-├─ app/                         # Routing layer only (Next.js App Router)
-│  ├─ layout.tsx
-│  ├─ page.tsx
-│  ├─ products/
-│  │  ├─ page.tsx
-│  │  └─ ...
-│  ├─ product/[slug]/page.tsx
-│  ├─ cart/page.tsx
-│  ├─ checkout/
-│  ├─ account/
-│  │  ├─ layout.tsx
-│  │  ├─ page.tsx
-│  │  ├─ orders/[id]/page.tsx
-│  │  └─ ...
-│  ├─ admin/
-│  ├─ login/page.tsx
-│  ├─ info/[slug]/page.tsx
-│  ├─ robots.ts
-│  └─ sitemap.ts
-│
-├─ features/                    # Domain modules
-│  ├─ account/
-│  │  ├─ account.api.ts         # server-only data access (mock + HTTP)
-│  │  ├─ account.actions.ts     # "use server" mutations
-│  │  ├─ account.types.ts       # DTOs + view types
-│  │  ├─ account.constants.ts   # menu items, status labels, storage keys
-│  │  ├─ account.utils.ts       # pure helpers (mapping, validation)
-│  │  ├─ account.hooks.ts       # "use client" hooks (only if needed)
-│  │  ├─ components/
-│  │  │  ├─ account-sidebar.tsx
-│  │  │  ├─ favorite-card.tsx
-│  │  │  └─ ...
-│  │  ├─ index.ts               # server-safe public surface
-│  │  └─ client.ts              # "use client" public surface (optional)
-│  │
-│  ├─ admin/
-│  ├─ auth/
-│  ├─ cart/
-│  ├─ catalog/
-│  ├─ checkout/
-│  ├─ home/
-│  └─ orders/
-│
-├─ shared/                      # Cross-feature primitives
-│  ├─ api/
-│  │  ├─ http.ts                # fetch wrapper, envelope parsing, ApiError
-│  │  ├─ cookies.ts             # access/refresh cookie helpers
-│  │  └─ query.ts               # query-string builder (optional)
-│  ├─ components/
-│  │  ├─ ui/                    # button, price, icons, rating, headings
-│  │  └─ layout/                # header, footer, breadcrumbs, search
-│  ├─ hooks/
-│  ├─ lib/                      # format, pricing, seo, dates, env
-│  ├─ types/                    # truly global types (ID, Paginated, ApiError)
-│  ├─ constants/                # provinces, site config
-│  └─ styles/                   # globals.css only if moved
-└─ styles/                      # optional; keep app/globals.css for now
+├─ app/                         # routes only (pages, layouts, metadata, api)
+├─ features/
+│  ├─ account/                  # profile, orders, favorites, addresses
+│  ├─ admin/                    # admin dashboard and managers
+│  ├─ auth/                     # login/sign-up + NextAuth helpers
+│  ├─ cart/                     # cart provider, hook, buttons, view
+│  ├─ catalog/                  # products, categories, filters, SEO
+│  ├─ checkout/                 # address/shipping, payment
+│  ├─ home/                     # home sections and hero
+│  └─ product/                  # product detail components, cards, rails
+├─ shared/
+│  ├─ api/http.ts               # ApiError + server JSON client
+│  ├─ components/ui/            # button, icons, price, rating, headings
+│  ├─ components/layout/        # header, footer, menu, search, newsletter
+│  ├─ hooks/                    # generic hooks
+│  ├─ lib/                      # format, pricing, site SEO
+│  └─ types/                    # global type augmentation
+├─ auth.ts                      # NextAuth config
+└─ proxy.ts                     # /account/* protection
 ```
 
-> **"All feature files in one place"** means one **folder** per feature, with one
-> responsibility per file and a single public entry (`index.ts` / `client.ts`).
-> Do **not** put server-only API code and client hooks into the same physical
-> file: it breaks the server/client boundary and can leak secrets into the
-> browser bundle.
+See [`features.md`](./features.md) for the feature-by-feature ownership table and
+the exact public entries.
 
 ### Feature template
 
@@ -98,7 +58,7 @@ features/<feature>/
   <feature>.types.ts
   <feature>.constants.ts
   <feature>.utils.ts
-  <feature>.api.ts          # server-only; imports "server-only"
+  <feature>.api.ts          # server-only by convention (never client-imported)
   <feature>.actions.ts      # "use server"; mutations + revalidation
   <feature>.hooks.ts        # "use client"; UI state only
   components/*.tsx
@@ -134,8 +94,13 @@ Forbidden:
 - A feature importing another feature's internal file
   (`@/features/cart/store` instead of `@/features/cart`).
 - Client components importing `*.api.ts` or any `server-only` module.
-- `app` files importing `src/lib/*` internals after the migration.
+- `app` files importing feature internals directly when a public entry exists.
 - Duplicating a DTO that already exists in a feature's `types.ts`.
+
+Narrow exception: a client component may import a specific component file from
+another feature when its `client.ts` barrel would create a cycle or pull a heavy
+unrelated tree (for example `ProductCard` → `AddToCartButton`). Keep the
+exception explicit and review it.
 
 If two features need the same logic, move it to `shared` only when it is generic
 (formatting, HTTP, dates, UI primitives). Domain logic that is shared by two
@@ -230,7 +195,7 @@ Enforced by Biome (`pnpm lint`):
 Rules:
 
 - Catalog reads go through `features/catalog/api.ts` (currently
-  `src/lib/data.ts`), never direct `fetch` in a page.
+  `features/catalog/catalog.api.ts`), never direct `fetch` in a page.
 - Personalized reads must call `connection()` or read cookies so Cache Components
   never serves one user's data to another.
 - Mutations use Server Actions and `revalidatePath`/`revalidateTag`.
@@ -311,9 +276,12 @@ When tests are added, prefer:
 - Contract tests for API adapters against a mock server.
 - Playwright for checkout, login, account mutations, admin CRUD.
 
-## 13. Current → target migration map
+## 13. Migration status
 
-| Current location | Target |
+The feature-based migration is complete. The old `src/components` and `src/lib`
+folders were removed; imports now use `@/features/*` and `@/shared/*`.
+
+| Legacy location | Current location |
 | --- | --- |
 | `src/components/ui/*` | `src/shared/components/ui/*` |
 | `src/components/layout/*` | `src/shared/components/layout/*` |
@@ -324,35 +292,26 @@ When tests are added, prefer:
 | `src/components/catalog/*` | `src/features/catalog/components/*` |
 | `src/components/checkout/*` | `src/features/checkout/components/*` |
 | `src/components/home/*` | `src/features/home/components/*` |
-| `src/components/product/*` | `src/features/catalog/components/*` (or `features/product/*`) |
-| `src/lib/catalog.ts` (types + data) | `features/catalog/types.ts` + `catalog.mock.ts` |
-| `src/lib/data.ts` | `features/catalog/api.ts` |
-| `src/lib/cart-store.tsx` | `features/cart/store.tsx` (+ hooks) |
-| `src/lib/checkout.ts` | `features/checkout/types.ts` + `constants.ts` + `utils.ts` |
-| `src/lib/account-types.ts` | `features/account/types.ts` |
-| `src/lib/account-service.ts` | `features/account/api.ts` + `mock.ts` |
-| `src/app/account/actions.ts` | `features/account/actions.ts` |
-| `src/lib/admin-types.ts` | `features/admin/types.ts` |
-| `src/lib/admin-data.ts` | `features/admin/mock.ts` |
+| `src/components/product/*` | `src/features/product/components/*` |
+| `src/lib/catalog.ts` | `features/catalog/catalog.types.ts` + `catalog.mock.ts` |
+| `src/lib/data.ts` | `features/catalog/catalog.api.ts` |
+| `src/lib/cart-store.tsx` | `features/cart/cart.store.tsx` + `cart.hooks.ts` |
+| `src/lib/checkout.ts` | `features/checkout/checkout.types.ts` + `constants.ts` + `utils.ts` |
+| `src/lib/account-types.ts` | `features/account/account.types.ts` |
+| `src/lib/account-service.ts` | `features/account/account.api.ts` + `account.mock.ts` |
+| `src/app/account/actions.ts` | `features/account/account.actions.ts` |
+| `src/lib/admin-types.ts` | `features/admin/admin.types.ts` |
+| `src/lib/admin-data.ts` | `features/admin/admin.mock.ts` |
 | `src/lib/format.ts`, `pricing.ts`, `seo.ts` | `src/shared/lib/*` |
-| `src/lib/recently-viewed.ts` | `src/features/catalog/recently-viewed.ts` |
-| `src/app/*` | stays (routes only) |
+| `src/lib/recently-viewed.ts` | `src/features/product/product.recently-viewed.ts` |
+| `src/types/next-auth.d.ts` | `src/shared/types/next-auth.d.ts` |
 
-### Migration phases
-
-1. **Shared extraction** — move generic UI and libs; update imports; zero
-   behaviour change.
-2. **Catalog + account** — the highest-value domains; add `index.ts`/`client.ts`.
-3. **Cart + checkout** — keep localStorage behaviour, extract pure totals helpers.
-4. **Admin + auth** — move mock managers and forms.
-5. **Cleanup** — delete `src/lib` and `src/components` leftovers; run lint/build.
-6. **Backend wiring** — implement HTTP adapters domain by domain; keep mocks.
-
-Never combine a large folder move with a behaviour change. One phase per PR/commit.
+Do not recreate the legacy folders. New code goes in the owning feature or
+`src/shared`.
 
 ## 14. Definition of done
 
-- [ ] Feature code lives in its feature folder; no new files in `src/lib`.
+- [ ] Feature code lives in its feature folder; no files added to legacy folders.
 - [ ] Types are defined once; inputs validated at the boundary.
 - [ ] Server/client boundaries respected; no server-only import in client code.
 - [ ] Loading, empty, error, and unauthorized states handled where relevant.

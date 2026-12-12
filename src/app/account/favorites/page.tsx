@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FavoriteCard } from "@/components/account/favorite-card";
-import { AccountPageHeader } from "@/components/account/page-header";
-import { HeartIcon } from "@/components/ui/icons";
-import { accountService } from "@/lib/account-service";
-import { formatNumber } from "@/lib/format";
+import { AccountPageHeader, accountService } from "@/features/account";
+import { FavoriteCard } from "@/features/account/client";
+import { HeartIcon } from "@/shared/components/ui/icons";
+import { formatNumber } from "@/shared/lib/format";
 
 export const metadata: Metadata = {
   title: "لیست‌های من",

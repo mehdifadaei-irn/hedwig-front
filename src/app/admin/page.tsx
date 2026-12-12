@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  adminOrders,
+  adminReviews,
+  adminStats,
+  orderStatusMeta,
+} from "@/features/admin";
+import {
   AdminCard,
   AdminPageHeader,
   StatCard,
   StatusBadge,
-} from "@/components/admin/ui";
+} from "@/features/admin/client";
 import {
   CheckIcon,
   ClipboardIcon,
@@ -17,10 +23,8 @@ import {
   UsersIcon,
   WalletIcon,
   XIcon,
-} from "@/components/ui/icons";
-import { adminOrders, adminReviews, adminStats } from "@/lib/admin-data";
-import { orderStatusMeta } from "@/lib/admin-types";
-import { formatNumber, formatPrice } from "@/lib/format";
+} from "@/shared/components/ui/icons";
+import { formatNumber, formatPrice } from "@/shared/lib/format";
 
 export const metadata: Metadata = {
   title: "داشبورد",

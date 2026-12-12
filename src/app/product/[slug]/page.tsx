@@ -2,19 +2,27 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { ProductGallery } from "@/components/product/product-gallery";
-import { ProductRail } from "@/components/product/product-rail";
-import { ProductTabs } from "@/components/product/product-tabs";
-import { PurchaseBox } from "@/components/product/purchase-box";
-import { ServiceStrip } from "@/components/product/service-strip";
-import { TrackRecentlyViewed } from "@/components/product/track-recently-viewed";
-import { ChevronLeftIcon } from "@/components/ui/icons";
-import { StarRating } from "@/components/ui/star-rating";
-import { products, toCatalogProducts } from "@/lib/catalog";
-import { getCatalog, getProduct, getRelatedProducts } from "@/lib/data";
-import { formatNumber } from "@/lib/format";
-import { breadcrumbJsonLd, jsonLdScript, productJsonLd } from "@/lib/seo";
+import {
+  getCatalog,
+  getProduct,
+  getRelatedProducts,
+  productJsonLd,
+  products,
+  toCatalogProducts,
+} from "@/features/catalog";
+import {
+  ProductGallery,
+  ProductRail,
+  ProductTabs,
+  PurchaseBox,
+  ServiceStrip,
+  TrackRecentlyViewed,
+} from "@/features/product/client";
+import { Breadcrumbs } from "@/shared/components/layout/breadcrumbs";
+import { ChevronLeftIcon } from "@/shared/components/ui/icons";
+import { StarRating } from "@/shared/components/ui/star-rating";
+import { formatNumber } from "@/shared/lib/format";
+import { breadcrumbJsonLd, jsonLdScript } from "@/shared/lib/seo";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));

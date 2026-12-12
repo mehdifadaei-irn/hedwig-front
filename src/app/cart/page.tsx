@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { CartView } from "@/components/cart/cart-view";
-import { catalogProducts, toCatalogProducts } from "@/lib/catalog";
-import { getCatalog } from "@/lib/data";
+import { CartView } from "@/features/cart/client";
+import {
+  catalogProducts,
+  getCatalog,
+  toCatalogProducts,
+} from "@/features/catalog";
 
 export const metadata: Metadata = {
   title: "سبد خرید",

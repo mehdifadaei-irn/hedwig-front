@@ -16,19 +16,23 @@ Read these before writing code:
 2. `docs/architecture.md` — feature-based structure and coding style.
 3. `docs/data-model.md` — entities, enums, invariants.
 4. `docs/api-contract.md` — backend endpoints and payloads.
-5. `node_modules/next/dist/docs/` — the installed Next.js 16 docs.
+5. `docs/auth-flow.md` — login/sign-up and NextAuth backend hand-off.
+6. `node_modules/next/dist/docs/` — the installed Next.js 16 docs.
 
 ## Hard rules
 
 - Public site: Persian, RTL, Toman integers, server-rendered catalog.
 - New code goes in `src/features/<feature>/` or `src/shared/`; route files stay
-  thin. Do not add new files to `src/lib` or `src/components` unless executing
-  an approved migration step.
+  thin. Do not recreate `src/lib` or `src/components`; they were removed.
 - One feature = one folder. Public surface is `index.ts` (server-safe) and
   `client.ts` (`"use client"`). Never import a feature's `*.api.ts` from client
   code.
 - Account/admin are `noindex`, dynamic, and never cached across users. Call
   `connection()` or read cookies for personalized pages.
+- Auth is NextAuth (Auth.js v5) in `src/auth.ts`; login/sign-up lives in
+  `src/features/auth`; `/account/*` is protected by `src/proxy.ts`. The OTP is a
+  local mock (`123456`) until the backend lands. Never expose access/refresh
+  tokens in the session; follow `docs/auth-flow.md`.
 - Server Components by default; `"use client"` only at the smallest boundary.
   No initial data fetching in `useEffect`.
 - Validate external input and Server Action payloads. Return

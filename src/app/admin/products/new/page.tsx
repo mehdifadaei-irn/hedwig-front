@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProductForm } from "@/components/admin/product-form";
+import { ProductForm } from "@/features/admin/client";
 
 export const metadata: Metadata = {
   title: "افزودن محصول",

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { AddressManager } from "@/components/account/address-manager";
-import { AccountPageHeader } from "@/components/account/page-header";
-import { accountService } from "@/lib/account-service";
+import { AccountPageHeader, accountService } from "@/features/account";
+import { AddressManager } from "@/features/account/client";
 
 export const metadata: Metadata = {
   title: "آدرس‌های من",

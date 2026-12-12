@@ -28,6 +28,8 @@ contract.
 - Admin panel: `/admin/*` with its own shell (no storefront header/footer).
 - Data today is mock/static. Account has a mock/HTTP adapter switch
   (`HEDWIG_API_URL`). The backend service is coming; the contract is ready.
+- Auth is NextAuth (Auth.js v5) with a mock phone + OTP provider; `/account/*`
+  is protected by `src/proxy.ts`. See `docs/auth-flow.md`.
 - Design comes from Figma. Use existing assets/tokens; do not generate
   replacement images.
 
@@ -49,18 +51,18 @@ contract.
 ## 2. Repository map (current state)
 
 ```text
-src/app/          routes (pages, layouts, metadata)
-src/components/   UI (account, admin, auth, cart, catalog, checkout, home,
-                  layout, product, ui)
-src/lib/          mock data, types, services, formatting, SEO
+src/app/          routes only (pages, layouts, metadata, api/auth)
+src/features/     account, admin, auth, cart, catalog, checkout, home, product
+src/shared/       api, components (ui/layout), hooks, lib, types
+src/auth.ts       NextAuth config
+src/proxy.ts      /account/* protection
 public/           Figma assets, fonts, icons, product images
 docs/             this documentation set
 scripts/          asset/utility scripts
 ```
 
-The target structure is feature-based (`src/features/*`, `src/shared/*`). New
-code must follow the target structure; migrate existing files only as part of a
-focused task. See `docs/architecture.md` §2 and §13.
+The feature-based structure is implemented. New code must go in the owning
+feature or `src/shared`. See `docs/features.md` for ownership and public entries.
 
 ---
 
@@ -103,9 +105,10 @@ browser console for errors and warnings.
 - A feature's public surface is `index.ts` (server-safe). Client hooks/components
   are exported from `client.ts` (`"use client"`).
 - Never import `*.api.ts` from a client component.
-- Never import another feature's internal file; use its public entry.
-- No new files in `src/lib` or `src/components` except while executing an
-  approved migration step.
+- Never import another feature's internal file; use its public entry. Narrow
+  exception: a specific component file may be imported when the `client.ts`
+  barrel would create a cycle (for example `ProductCard` → `AddToCartButton`).
+- Do not recreate `src/components` or `src/lib`; they were removed.
 
 ### TypeScript
 
@@ -178,7 +181,8 @@ src/features/<name>/
   <name>.types.ts
   <name>.constants.ts
   <name>.utils.ts
-  <name>.api.ts        # "server-only" if it touches secrets/backend
+  <name>.mock.ts       # local data until the backend is connected
+  <name>.api.ts        # server-only if it touches secrets/backend
   <name>.actions.ts    # only if it mutates
   <name>.hooks.ts      # only if it needs client state
   components/
@@ -198,7 +202,7 @@ src/features/<name>/
 2. Add/update the DTO in `features/<name>/types.ts`.
 3. Implement the call in `features/<name>/api.ts`:
    - server-only;
-   - uses `shared/api/http.ts` (once extracted) or `fetch` with `cache`/`next`;
+   - uses `shared/api/http.ts` (already implemented) or `fetch` with `cache`/`next`;
    - maps envelope → data;
    - throws typed `ApiError`.
 4. Keep or add a mock implementation behind the same interface.
@@ -252,7 +256,22 @@ export async function updateThing(input: FeatureInput): Promise<ActionResult> {
 5. If interactive, put `"use client"` in that file only.
 6. Check keyboard access and contrast.
 
-### Recipe F — fix a bug
+### Recipe F — auth changes
+
+1. Read `docs/auth-flow.md` and `docs/api-contract.md` §2 first.
+2. UI and client flow live in `src/features/auth/components`; server actions in
+   `src/features/auth/auth.actions.ts`; provider/session config in `src/auth.ts`.
+3. Keep `/account/*` protected by `src/proxy.ts`; preserve the `?next=` deep
+   link and the same-origin check in `safeNextPath`.
+4. Never expose access/refresh tokens in the session. Tokens belong in the
+   encrypted JWT and are read server-side only.
+5. Mock OTP is `123456`; do not weaken the 60s resend/5-attempt limits.
+6. When the backend lands, replace the mock actions/authorize per
+   `docs/auth-flow.md` §7; remove the demo hint and `MOCK_OTP_CODE`.
+7. Test login, register, wrong OTP, resend cooldown, logout, deep link, and
+   open-redirect rejection at 390/1440.
+
+### Recipe G — fix a bug
 
 1. Reproduce with the smallest route/state.
 2. Identify the layer: route, feature API, state, or presentation.
@@ -278,7 +297,7 @@ Add any gateway/SMS secrets server-side only. Update `env.example` and README.
 
 ### Step 2 — shared HTTP layer
 
-Create `src/shared/api/http.ts`:
+Use `src/shared/api/http.ts` (already implemented):
 
 ```ts
 export class ApiError extends Error {
@@ -326,11 +345,14 @@ Adjust to the actual envelope. Keep it in `shared`, not in each feature.
 
 ### Step 3 — auth
 
-- Backend sets `hedwig_access_token` (httpOnly).
-- Read it with `cookies()` in server code; forward as Bearer.
-- On `401`, redirect to `/login?next=<current-path>`.
-- Never read the token in client components.
-- Admin: separate cookie/role and server-side guard.
+- Keep NextAuth (Auth.js v5) as the session layer; replace the mock Credentials
+  `authorize` with backend `/auth/otp/verify` and store backend tokens in the
+  encrypted JWT. Full guide: `docs/auth-flow.md` §7.
+- Read the access token server-side (decode the Auth.js JWT or `getApiToken()`),
+  forward it as Bearer. Never expose tokens in the session or client components.
+- On `401`, redirect to `/login?next=<current-path>`; handle refresh failure.
+- `/account/*` stays protected by `src/proxy.ts`.
+- Admin: separate role/provider and a server-side guard on every route/action.
 
 ### Step 4 — wire domain by domain
 

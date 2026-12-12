@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { AccountStatusBadge } from "@/components/account/account-status-badge";
-import { FavoriteCard } from "@/components/account/favorite-card";
-import { AccountPageHeader } from "@/components/account/page-header";
+import type { AccountStats } from "@/features/account";
+import {
+  AccountPageHeader,
+  AccountStatusBadge,
+  accountOrderStatusMeta,
+  accountService,
+} from "@/features/account";
+import { FavoriteCard } from "@/features/account/client";
 import {
   BagIcon,
   ChevronLeftIcon,
@@ -11,10 +16,8 @@ import {
   MapPinIcon,
   PackageIcon,
   UserIcon,
-} from "@/components/ui/icons";
-import { accountService } from "@/lib/account-service";
-import { type AccountStats, accountOrderStatusMeta } from "@/lib/account-types";
-import { formatNumber, formatPrice } from "@/lib/format";
+} from "@/shared/components/ui/icons";
+import { formatNumber, formatPrice } from "@/shared/lib/format";
 
 export const metadata: Metadata = {
   title: "پروفایل کاربر",
@@ -85,7 +88,8 @@ export default async function AccountDashboardPage() {
               {user.firstName} {user.lastName}
             </h2>
             <p className="mt-1 text-[11px] text-white/70" dir="ltr">
-              {user.phone} · {user.email}
+              {user.phone}
+              {user.email ? ` · ${user.email}` : ""}
             </p>
           </div>
           <Link

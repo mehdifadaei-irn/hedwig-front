@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/seo";
+import { products } from "@/features/catalog";
+import { SITE_URL } from "@/shared/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
