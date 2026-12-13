@@ -1,8 +1,12 @@
 # Architecture & Coding Standards
 
-**Status:** implemented. `src/app` contains routes only; every domain lives in
-`src/features`; cross-feature code lives in `src/shared`. The legacy
-`src/components` and `src/lib` folders no longer exist.
+**Owns:** directory structure, feature template, import boundaries, naming and
+coding style. Rendering is in [`rendering.md`](./rendering.md), SEO in
+[`seo.md`](./seo.md), styling in [`ui-and-styling.md`](./ui-and-styling.md).
+
+`src/app` contains routes only; every domain lives in `src/features`;
+cross-feature code lives in `src/shared`. Do not create `src/components` or
+`src/lib`; they were removed.
 
 ## 1. Principles
 
@@ -21,7 +25,9 @@
    interface, a mock implementation, and an HTTP implementation selected by
    environment variables.
 7. **No new dependencies without a measured reason.** The project intentionally
-   avoids UI/state/data libraries.
+   avoids UI/state libraries. The one approved data library pair is `axios` +
+   `@tanstack/react-query` for browser-side reads
+   ([`client-data-fetching.md`](./client-data-fetching.md)).
 
 ## 2. Directory structure
 
@@ -61,6 +67,9 @@ features/<feature>/
   <feature>.api.ts          # server-only by convention (never client-imported)
   <feature>.actions.ts      # "use server"; mutations + revalidation
   <feature>.hooks.ts        # "use client"; UI state only
+  <feature>.requests.ts     # axios calls (client-safe); see client-data-fetching.md
+  <feature>.queries.ts      # query key factory + queryOptions (client-safe)
+  <feature>.mutations.ts    # "use client"; useMutation hooks
   components/*.tsx
   index.ts                  # server-safe exports only
   client.ts                 # "use client" barrel for client consumers
@@ -164,43 +173,15 @@ Enforced by Biome (`pnpm lint`):
 
 ## 6. Styling
 
-- Tailwind CSS 4 with tokens defined in `src/app/globals.css`.
-- Use semantic tokens, not raw hex, except when matching Figma exactly:
-  `primary`, `primary-hover`, `primary-ghost`, `accent`, `ink`, `muted`,
-  `subtle`, `line`, `line-soft`, `surface`, `surface-mid`, `success`,
-  `success-soft`, `sale`, `sale-soft`.
-- RTL first: use logical utilities `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`,
-  `end-*`, `text-start`, `text-end`. Never use `ml/mr/pl/pr/left/right` for
-  direction-sensitive spacing.
-- LTR content (phone, email, SKU, order code, tracking code) gets `dir="ltr"`.
-- Cards: `card-surface`; containers: `container-page`.
-- Interactive elements need visible `:focus-visible`, disabled states, and
-  `aria-*` labels when the text is not descriptive.
-- Test at 390px and 1440px wide; no horizontal scroll.
-- Persian typography: Vazirmatn only; do not add another font.
-- Numbers: `formatNumber` for counts, `formatPrice`/`formatToman` for money.
+Tokens, RTL rules, fonts, images and accessibility are in
+[`ui-and-styling.md`](./ui-and-styling.md).
 
 ## 7. Data fetching, caching, and rendering
 
-| Surface | Strategy |
-| --- | --- |
-| Home, `/products`, product detail | `"use cache"` + `cacheLife` + `cacheTag("catalog")`; static/ISR |
-| Product detail params | `generateStaticParams` for known slugs |
-| Cart, checkout, payment | Static shell + client state (`localStorage`) |
-| Account | Dynamic (`connection()`), personalized, `noindex` |
-| Admin | Dynamic, `noindex`, separate shell |
-| Auth | Client form + server session; `noindex` |
-| Info pages | Static/SSG |
-
-Rules:
-
-- Catalog reads go through `features/catalog/api.ts` (currently
-  `features/catalog/catalog.api.ts`), never direct `fetch` in a page.
-- Personalized reads must call `connection()` or read cookies so Cache Components
-  never serves one user's data to another.
-- Mutations use Server Actions and `revalidatePath`/`revalidateTag`.
-- Do not cache account, cart, order, payment, or admin responses.
-- When the backend arrives, catalog webhooks can call `revalidateTag("catalog")`.
+- Strategy per route, caching and invalidation: [`rendering.md`](./rendering.md).
+- Adapters, HTTP client, Server Actions: [`data-fetching.md`](./data-fetching.md).
+- Catalog reads go through `features/catalog/catalog.api.ts`, never a direct
+  `fetch` in a page. Personalized reads call `connection()` or read cookies.
 
 ## 8. State management
 
@@ -222,7 +203,7 @@ Every data-driven screen must handle:
 1. **Loading** — skeleton or server-rendered placeholder.
 2. **Empty** — explanation + primary action.
 3. **Error** — Persian message, retry path, no raw stack traces.
-4. **Unauthorized** — redirect to `/login?next=...` (to be implemented).
+4. **Unauthorized** — `/account/*` redirects to `/login?next=...` via `src/proxy.ts`. Admin has no guard yet (see [`known-gaps.md`](./known-gaps.md)).
 5. **Offline/unavailable storage** — fail gracefully (existing cart/checkout do).
 
 Server Actions must:
@@ -233,14 +214,8 @@ Server Actions must:
 
 ## 10. SEO and accessibility
 
-- Public catalog pages: full metadata, canonical, Open Graph, JSON-LD.
-- Personalized/transactional pages: `robots: { index: false, follow: false }` and
-  `robots.ts` disallow rules.
-- One `<h1>` per page; hierarchical headings.
-- Images: meaningful `alt`, empty `alt` for decorative icons.
-- Forms: associated `<label>`, `aria-invalid`, `aria-describedby`, `role="alert"`.
-- Icon-only buttons: `aria-label`.
-- Respect `prefers-reduced-motion` (already handled in `globals.css`).
+See [`seo.md`](./seo.md) and the accessibility checklist in
+[`ui-and-styling.md`](./ui-and-styling.md).
 
 ## 11. Security
 
@@ -253,69 +228,7 @@ Server Actions must:
 - Validate uploads server-side (mime, size, dimensions); never trust file names.
 - Use CSRF protection or strict same-site cookie + origin checks for mutations.
 
-## 12. Testing and verification
+## 12. Testing and definition of done
 
-No automated test suite exists yet. Before handing work off:
-
-```bash
-pnpm lint
-pnpm build
-```
-
-Manual smoke test:
-
-- `/`, `/products`, `/product/[slug]`, `/cart`, `/checkout`,
-  `/checkout/payment`, `/login`, `/account/*`, `/admin/*`.
-- 390×844 and 1440×900 viewport screenshots.
-- Browser console: zero errors/warnings.
-- Server log: no unhandled rejections.
-
-When tests are added, prefer:
-
-- Unit tests for `shared/lib` (format, pricing, quote math).
-- Contract tests for API adapters against a mock server.
-- Playwright for checkout, login, account mutations, admin CRUD.
-
-## 13. Migration status
-
-The feature-based migration is complete. The old `src/components` and `src/lib`
-folders were removed; imports now use `@/features/*` and `@/shared/*`.
-
-| Legacy location | Current location |
-| --- | --- |
-| `src/components/ui/*` | `src/shared/components/ui/*` |
-| `src/components/layout/*` | `src/shared/components/layout/*` |
-| `src/components/account/*` | `src/features/account/components/*` |
-| `src/components/admin/*` | `src/features/admin/components/*` |
-| `src/components/auth/*` | `src/features/auth/components/*` |
-| `src/components/cart/*` | `src/features/cart/components/*` |
-| `src/components/catalog/*` | `src/features/catalog/components/*` |
-| `src/components/checkout/*` | `src/features/checkout/components/*` |
-| `src/components/home/*` | `src/features/home/components/*` |
-| `src/components/product/*` | `src/features/product/components/*` |
-| `src/lib/catalog.ts` | `features/catalog/catalog.types.ts` + `catalog.mock.ts` |
-| `src/lib/data.ts` | `features/catalog/catalog.api.ts` |
-| `src/lib/cart-store.tsx` | `features/cart/cart.store.tsx` + `cart.hooks.ts` |
-| `src/lib/checkout.ts` | `features/checkout/checkout.types.ts` + `constants.ts` + `utils.ts` |
-| `src/lib/account-types.ts` | `features/account/account.types.ts` |
-| `src/lib/account-service.ts` | `features/account/account.api.ts` + `account.mock.ts` |
-| `src/app/account/actions.ts` | `features/account/account.actions.ts` |
-| `src/lib/admin-types.ts` | `features/admin/admin.types.ts` |
-| `src/lib/admin-data.ts` | `features/admin/admin.mock.ts` |
-| `src/lib/format.ts`, `pricing.ts`, `seo.ts` | `src/shared/lib/*` |
-| `src/lib/recently-viewed.ts` | `src/features/product/product.recently-viewed.ts` |
-| `src/types/next-auth.d.ts` | `src/shared/types/next-auth.d.ts` |
-
-Do not recreate the legacy folders. New code goes in the owning feature or
-`src/shared`.
-
-## 14. Definition of done
-
-- [ ] Feature code lives in its feature folder; no files added to legacy folders.
-- [ ] Types are defined once; inputs validated at the boundary.
-- [ ] Server/client boundaries respected; no server-only import in client code.
-- [ ] Loading, empty, error, and unauthorized states handled where relevant.
-- [ ] RTL + mobile (390px) + desktop (1440px) verified.
-- [ ] `pnpm lint` and `pnpm build` pass.
-- [ ] No console errors; no unused code; no secrets.
-- [ ] Docs updated if the API/contract/structure changed.
+See [`testing-and-quality.md`](./testing-and-quality.md). There is no automated
+test suite yet; `pnpm lint` and `pnpm build` are the minimum gate.

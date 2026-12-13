@@ -1,6 +1,10 @@
 # API Contract v1
 
-**Status:** implementation-ready. Backend service not connected yet.
+**Owns:** the wire contract (endpoints, payloads, errors). How the frontend calls
+it is in [`data-fetching.md`](./data-fetching.md).
+**Status:** design contract. Backend service not connected yet. Only the account
+domain has a typed HTTP adapter in the frontend; nothing else calls these
+endpoints yet. Do not assume an endpoint exists because it is listed here.
 **Audience:** backend engineers + frontend engineers + AI agents.
 **Companion:** [`data-model.md`](./data-model.md) for entities and invariants.
 

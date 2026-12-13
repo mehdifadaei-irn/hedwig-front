@@ -1,5 +1,7 @@
 # Data Model
 
+**Owns:** entities, fields, enums and invariants.
+
 Canonical domain model for the Hedwig backend and frontend. The API contract
 (`api-contract.md`) uses these types. Field names are **camelCase** in JSON.
 

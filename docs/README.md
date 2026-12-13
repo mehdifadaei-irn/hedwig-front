@@ -1,62 +1,50 @@
 # Documentation
 
+**Owns:** the index of this folder and the source-of-truth order. The read order
+for AI tools is in the root [`AGENTS.md`](../AGENTS.md).
+
 This folder is the contract between the **Hedwig frontend**, the **future backend
-service**, and **AI coding agents** working on this repository.
+service**, and **AI coding agents**. Each document starts with an **Owns:** line.
+A fact lives in exactly one document; the others link to it.
 
-| Document | Audience | Purpose |
+| Document | Audience | Owns |
 | --- | --- | --- |
-| [`architecture.md`](./architecture.md) | Frontend developers, AI agents | Directory structure, coding style, import rules, migration status |
-| [`features.md`](./features.md) | Frontend developers, AI agents | Feature-by-feature map, ownership, public entries, dependency rules |
-| [`data-model.md`](./data-model.md) | Backend + frontend | Canonical entities, fields, enums, constraints, relationships |
-| [`api-contract.md`](./api-contract.md) | Backend + frontend | Endpoints, request/response payloads, errors, auth, integration map |
-| [`auth-flow.md`](./auth-flow.md) | Frontend + backend | Login/sign-up UX, NextAuth setup, mock OTP, backend integration and security checklist |
-| [`ai-agent-guide.md`](./ai-agent-guide.md) | AI agents | Operating manual: read order, rules, recipes, checklists |
+| [`known-gaps.md`](./known-gaps.md) | Everyone | Where the code differs from the rules |
+| [`ai-agent-guide.md`](./ai-agent-guide.md) | AI agents | Recipes, debugging, anti-patterns, report format, prompt template, glossary |
+| [`architecture.md`](./architecture.md) | Developers, AI | Principles, feature template, import boundaries, naming, coding style |
+| [`features.md`](./features.md) | Developers, AI | Feature ownership and public entries |
+| [`rendering.md`](./rendering.md) | Developers, AI | SSG, ISR, SSR, PPR, caching and invalidation, per-route table |
+| [`seo.md`](./seo.md) | Developers, AI | Metadata, canonical, robots, sitemap, JSON-LD, OG, Persian SEO |
+| [`data-fetching.md`](./data-fetching.md) | Developers, AI | Adapter pattern, HTTP client, Server Actions, wiring recipe |
+| [`client-data-fetching.md`](./client-data-fetching.md) | Developers, AI | axios client, TanStack Query setup, query keys, mutations, hydration |
+| [`ui-and-styling.md`](./ui-and-styling.md) | Developers, AI | Tailwind tokens, RTL, fonts, images, accessibility |
+| [`env.md`](./env.md) | Everyone | Environment variables |
+| [`auth-flow.md`](./auth-flow.md) | Frontend + backend | Login/sign-up, NextAuth, mock OTP, backend hand-off |
+| [`data-model.md`](./data-model.md) | Backend + frontend | Entities, fields, enums, invariants |
+| [`api-contract.md`](./api-contract.md) | Backend + frontend | Endpoints, payloads, errors (a design contract, only partly implemented) |
+| [`testing-and-quality.md`](./testing-and-quality.md) | Everyone | Verification and definition of done |
+| [`deployment.md`](./deployment.md) | Everyone | Build, headers, launch checklist |
 
-## Reading order
-
-1. **Everyone:** `architecture.md` → `features.md` → `data-model.md` → `api-contract.md`.
-2. **Auth work:** add `auth-flow.md` after the API contract.
-3. **AI agents:** `ai-agent-guide.md` first, then the documents above.
-4. **Backend team:** `data-model.md` → `api-contract.md`; skim
-   `architecture.md` for how the frontend consumes the API.
+Backend team: read `data-model.md` and `api-contract.md`, then skim
+`data-fetching.md` to see how the frontend consumes the API.
 
 ## Source of truth
 
-- **Runtime behaviour:** the code in `src/`.
-- **Backend contract:** `docs/api-contract.md` + `docs/data-model.md`.
-- **Code conventions:** `docs/architecture.md`.
-- **Agent rules:** root `AGENTS.md` (short) + `docs/ai-agent-guide.md` (full).
+1. **Runtime behaviour:** the code in `src/`.
+2. **Installed Next.js behaviour:** `node_modules/next/dist/docs/01-app/`.
+3. **Rules and conventions:** these docs. Where the code differs, the difference is
+   listed in `known-gaps.md`.
 
-If code and documentation disagree, treat the code as the current truth, then
-update the documentation in the same change. Never let the docs silently drift.
+If code and docs disagree and the gap is not listed, fix the docs in the same
+change (or add the gap). Never let them drift silently.
 
-## Project snapshot
+## Using other AI tools
 
-- **Framework:** Next.js 16.3 (App Router, Turbopack), React 19, Tailwind CSS 4.
-- **Language:** TypeScript, strict mode.
-- **Lint/format:** Biome 2.4.
-- **Package manager:** pnpm 10.
-- **Locale:** Persian (`fa-IR`), RTL, Vazirmatn.
-- **Currency:** Toman, integer, no decimals.
-- **Rendering:** Cache Components + PPR; catalog is cached, personalized and
-  transactional pages are dynamic.
-- **Current data:** local mock/static data; account area already has a
-  mock/HTTP adapter switch (`HEDWIG_API_URL`).
-- **Auth:** NextAuth (Auth.js v5) with a mock phone + OTP credentials provider;
-  `/account/*` is protected by `src/proxy.ts`. See `auth-flow.md`.
-- **No UI library, no state library, no data-fetching library.** Keep it that
-  way unless there is a measured need.
+`AGENTS.md` is the single instruction file. Claude Code reads it through
+`CLAUDE.md`, Gemini CLI through `GEMINI.md`, and Codex, Cursor, Copilot and many
+others read `AGENTS.md` directly. DeepSeek and other models have no config file of
+their own; they are used through a client (for example Aider, Cline, Continue or
+OpenCode). Point that client at `AGENTS.md`, or paste this at the start of the
+session: "Read AGENTS.md, then the docs it lists for this task."
 
-## Backend integration in one paragraph
-
-The backend should expose the endpoints in `api-contract.md` under a versioned
-base URL (for example `https://api.hedwig.com/v1`). The frontend sends the
-httpOnly `hedwig_access_token` cookie as `Authorization: Bearer <token>` and
-expects the standard success/error envelopes. Catalog endpoints are cacheable;
-account, cart, checkout, orders, and admin endpoints are `no-store`. Amounts
-are integer Toman, dates are ISO 8601 UTC, IDs are strings, and error codes are
-stable machine-readable strings. Set `HEDWIG_API_URL` on the Next.js server to
-switch the account service from mock to HTTP. The remaining domains are wired
-the same way when their adapters are implemented. Authentication currently uses
-NextAuth with a mock OTP; `auth-flow.md` documents how to replace it with the
-backend OTP/refresh endpoints without changing the UI.
+A copy-paste prompt for any tool is in `ai-agent-guide.md` section 12.

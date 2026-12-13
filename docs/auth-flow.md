@@ -1,5 +1,7 @@
 # Authentication Flow (Login / Sign-up)
 
+**Owns:** login/sign-up UX, NextAuth setup, route protection, mock OTP, and the
+backend hand-off for auth (the auth endpoint shapes stay in `api-contract.md` §2).
 **Status:** implemented with NextAuth (Auth.js v5 beta) and a local mock OTP.
 **Backend:** not connected yet; this document is the hand-off contract.
 **Related:** [`api-contract.md`](./api-contract.md) §2, [`data-model.md`](./data-model.md) (User, OTP, Session).
@@ -552,18 +554,9 @@ show precise messages, either:
 
 ## 8. Environment
 
-```env
-# Auth.js
-AUTH_SECRET=replace-with-32-plus-random-characters
-
-# Mock only; remove when the backend OTP service is live
-MOCK_OTP_CODE=123456
-
-# Backend base URL used by the auth/account adapters
-HEDWIG_API_URL=https://api.example.com/v1
-```
-
-`AUTH_SECRET` is server-only. Never use `NEXT_PUBLIC_AUTH_SECRET`.
+Variables (`AUTH_SECRET`, `MOCK_OTP_CODE`, `HEDWIG_API_URL`) are documented in
+[`env.md`](./env.md). `AUTH_SECRET` is server-only; never use
+`NEXT_PUBLIC_AUTH_SECRET`.
 
 ---
 

@@ -1,109 +1,12 @@
 # Feature Map
 
-The project is now fully feature-based. Routes under `src/app` are thin; all
-domain code lives in `src/features`, and cross-feature primitives live in
-`src/shared`.
+**Owns:** which feature owns what, its public entries, and import examples.
 
 ## 1. Directory tree
 
-```text
-src/
-├─ app/                         # routes only
-│  ├─ page.tsx                  # /
-│  ├─ products/page.tsx
-│  ├─ product/[slug]/page.tsx
-│  ├─ cart/page.tsx
-│  ├─ checkout/page.tsx
-│  ├─ checkout/payment/page.tsx
-│  ├─ account/...
-│  ├─ admin/...
-│  ├─ login/page.tsx
-│  ├─ info/[slug]/page.tsx
-│  ├─ api/auth/[...nextauth]/route.ts
-│  ├─ layout.tsx
-│  ├─ robots.ts
-│  └─ sitemap.ts
-│
-├─ features/
-│  ├─ account/
-│  │  ├─ account.actions.ts      # "use server" mutations
-│  │  ├─ account.api.ts          # server-only service selection (mock/HTTP)
-│  │  ├─ account.constants.ts    # status labels, menu items
-│  │  ├─ account.mock.ts         # demo user/orders/addresses/favorites
-│  │  ├─ account.types.ts
-│  │  ├─ components/
-│  │  ├─ index.ts                # server-safe public surface
-│  │  └─ client.ts               # "use client" components
-│  │
-│  ├─ admin/
-│  │  ├─ admin.constants.ts      # status labels, nav groups
-│  │  ├─ admin.mock.ts           # mock products/orders/customers/reviews
-│  │  ├─ admin.types.ts
-│  │  ├─ components/
-│  │  ├─ index.ts
-│  │  └─ client.ts
-│  │
-│  ├─ auth/
-│  │  ├─ auth.actions.ts         # mock OTP request/verify
-│  │  ├─ auth.constants.ts       # demo account, OTP limits
-│  │  ├─ auth.server.ts          # server-only secret/OTP helpers
-│  │  ├─ auth.types.ts
-│  │  ├─ auth.utils.ts
-│  │  ├─ components/
-│  │  ├─ index.ts
-│  │  └─ client.ts
-│  │
-│  ├─ cart/
-│  │  ├─ cart.constants.ts       # storage key, seed lines
-│  │  ├─ cart.hooks.ts           # useCart
-│  │  ├─ cart.store.tsx          # CartProvider + context
-│  │  ├─ cart.types.ts
-│  │  ├─ components/             # CartButton, AddToCartButton, CartView
-│  │  ├─ index.ts
-│  │  └─ client.ts
-│  │
-│  ├─ catalog/
-│  │  ├─ catalog.api.ts          # cached getCatalog/getProduct/related
-│  │  ├─ catalog.constants.ts    # category labels, sort options
-│  │  ├─ catalog.mock.ts         # products/categories/brands
-│  │  ├─ catalog.seo.ts          # Product/ItemList JSON-LD
-│  │  ├─ catalog.types.ts
-│  │  ├─ catalog.utils.ts        # normalize search/category/sort
-│  │  ├─ components/             # CatalogBrowser, FilterPanel, sync
-│  │  ├─ index.ts
-│  │  └─ client.ts
-│  │
-│  ├─ checkout/
-│  │  ├─ checkout.constants.ts   # storage key, shipping methods, provinces
-│  │  ├─ checkout.types.ts
-│  │  ├─ checkout.utils.ts       # localStorage draft + shipping price
-│  │  ├─ components/
-│  │  ├─ index.ts
-│  │  └─ client.ts
-│  │
-│  ├─ home/
-│  │  ├─ home.constants.ts       # hero slides
-│  │  ├─ components/             # hero, strips, banners, countdown
-│  │  └─ index.ts
-│  │
-│  └─ product/
-│     ├─ product.recently-viewed.ts
-│     ├─ components/             # card, rail, gallery, purchase box, reviews
-│     ├─ index.ts                # shared product types
-│     └─ client.ts
-│
-├─ shared/
-│  ├─ api/http.ts                # ApiError + server JSON client
-│  ├─ components/
-│  │  ├─ ui/                     # button, icons, price, headings, rating
-│  │  └─ layout/                 # header, footer, menu, search, newsletter
-│  ├─ hooks/use-prefers-reduced-motion.ts
-│  ├─ lib/                       # format, pricing, site SEO
-│  └─ types/next-auth.d.ts
-│
-├─ auth.ts                       # NextAuth config
-└─ proxy.ts                      # protects /account/*
-```
+The top-level layout and the feature file template are in
+[`architecture.md`](./architecture.md) section 2. Per feature, list the files with
+`ls src/features/<name>`; the table below says what each one owns.
 
 ## 2. Feature ownership
 
